@@ -1,0 +1,173 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Menu, Phone, X } from "lucide-react";
+import { FIRM, NAV_LINKS, buildWhatsAppUrl } from "../data/siteData";
+import { WhatsAppIcon } from "./Icons";
+import { FirmLogo } from "./FirmLogo";
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef(null);
+  const menuBtnRef = useRef(null);
+  const firstDrawerLinkRef = useRef(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1281px)");
+    const handleResize = (e) => {
+      if (e.matches) setMenuOpen(false);
+    };
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", handleResize);
+      return () => mq.removeEventListener("change", handleResize);
+    }
+    mq.addListener(handleResize);
+    return () => mq.removeListener(handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    firstDrawerLinkRef.current?.focus();
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+
+    const onPointerDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+    };
+  }, [menuOpen]);
+
+  const waUrl = buildWhatsAppUrl();
+
+  return (
+    <header
+      ref={headerRef}
+      className={`site-header${scrolled ? " scrolled" : ""}`}
+    >
+      <div className="container header-inner">
+        <a
+          href="#top"
+          className="brand-mark"
+          onClick={() => setMenuOpen(false)}
+          aria-label={`${FIRM.name} - חזרה לראש העמוד`}
+        >
+          <FirmLogo className="brand-logo-svg" />
+          <span className="brand-copy">
+            <span className="brand-name">{FIRM.name}</span>
+            <span className="brand-sub">{FIRM.tagline}</span>
+          </span>
+        </a>
+
+        <nav className="desktop-nav" aria-label="ניווט ראשי">
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href} className="nav-link">
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="header-actions">
+          <a
+            href={FIRM.phoneHref}
+            className="btn btn-primary header-btn header-phone-btn"
+            aria-label={`התקשרו למשרד ${FIRM.phoneDisplay}`}
+          >
+            <Phone size={16} aria-hidden="true" />
+            <span className="ltr-num">{FIRM.phoneDisplay}</span>
+          </a>
+
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp header-btn header-wa-btn"
+          >
+            <WhatsAppIcon size={17} />
+            <span>וואטסאפ מהיר</span>
+          </a>
+
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className="mobile-menu-btn"
+            aria-label={menuOpen ? "סגירת תפריט" : "פתיחת תפריט"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? (
+              <X size={22} aria-hidden="true" />
+            ) : (
+              <Menu size={22} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-nav-drawer"
+        className={`mobile-drawer${menuOpen ? " open" : ""}`}
+        hidden={!menuOpen}
+      >
+        <nav aria-label="תפריט נייד">
+          <ul className="mobile-nav-list">
+            {NAV_LINKS.map((link, idx) => (
+              <li key={link.href}>
+                <a
+                  ref={idx === 0 ? firstDrawerLinkRef : undefined}
+                  href={link.href}
+                  className="mobile-nav-link"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mobile-drawer-actions">
+            <a
+              href={FIRM.phoneHref}
+              className="btn btn-primary"
+              onClick={() => setMenuOpen(false)}
+            >
+              <Phone size={16} aria-hidden="true" />
+              <span>חייגו עכשיו</span>
+            </a>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-whatsapp"
+              onClick={() => setMenuOpen(false)}
+            >
+              <WhatsAppIcon size={16} />
+              <span>וואטסאפ</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}

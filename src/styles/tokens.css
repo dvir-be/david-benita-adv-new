@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Design Tokens: Adv. David Benita Law Firm (Jerusalem)
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #dbeafe;
+  --color-on-primary-container: #1e3a8a;
+
+  --color-secondary: #0f172a;
+
+  --color-surface: #ffffff;
+  --color-on-surface: #0f172a;
+  --color-surface-low: #f4f6f9;
+  --color-surface-mid: #e2e8f0;
+  --color-on-surface-variant: #475569;
+
+  --color-surface-dark: #0f172a;
+  --color-surface-dark-elevated: #1e293b;
+  --color-on-surface-dark: #f8fafc;
+  --color-on-surface-dark-variant: #cbd5e1;
+
+  --color-outline: #cbd5e1;
+  --color-outline-variant: #e2e8f0;
+  --color-focus-dark: #93c5fd;
+
+  --color-whatsapp: #15803d;
+  --color-whatsapp-hover: #166534;
+  --color-on-whatsapp: #ffffff;
+
+  /* Feedback States */
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #86efac;
+  --color-success-text: #14532d;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+  --color-error-text: #991b1b;
+
+  /* Typography */
+  --font-headline: "Rubik", "Heebo", -apple-system, BlinkMacSystemFont, Arial,
+    sans-serif;
+  --font-body: "Heebo", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
+    sans-serif;
+
+  /* Type Scale */
+  --display-lg: clamp(1.95rem, 3.1vw, 2.75rem);
+  --headline-lg: clamp(1.65rem, 2.3vw, 2.125rem);
+  --headline-md: 1.375rem;
+  --title-lg: 1.25rem;
+  --title-md: 1rem;
+  --body-lg: 1.125rem;
+  --body-md: 1rem;
+  --body-sm: 0.875rem;
+  --label-lg: 0.9375rem;
+  --label-sm: 0.8125rem;
+
+  /* Layout & Spacing */
+  --container-max: 1280px;
+  --page-margin: clamp(1.1rem, 3.5vw, 3rem);
+  --section-lg: clamp(3.5rem, 5.5vw, 4.5rem);
+  --section-sm: 2.5rem;
+  --header-height: 80px;
+
+  /* Radii */
+  --radius-default: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-elevated: 0 20px 45px rgba(15, 23, 42, 0.28);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --duration-state: 140ms;
+  --duration-enter: 220ms;
+}
+
+/* Built-in Israeli Accessibility Controls */
+html.a11y-large-text {
+  font-size: 114%;
+}
+
+html.a11y-high-contrast {
+  --color-surface-low: #ffffff;
+  --color-surface-mid: #111827;
+  --color-outline: #0f172a;
+  --color-outline-variant: #334155;
+  --color-on-surface-variant: #0f172a;
+  --color-primary: #1e40af;
+  --color-focus-dark: #bfdbfe;
+}

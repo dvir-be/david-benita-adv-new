@@ -1,41 +1,86 @@
-import React, { useState, useEffect } from "react";
-import { Navigation } from "./components/navigation";
-import { Header } from "./components/header";
-import { Features } from "./components/features";
-import { About } from "./components/about";
-import { Services } from "./components/services";
-import { Gallery } from "./components/gallery";
-import { Testimonials } from "./components/testimonials";
-import { Team } from "./components/Team";
-import { Contact } from "./components/contact";
-import JsonData from "./data/data.json";
-import SmoothScroll from "smooth-scroll";
-import "./App.css";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { CASE_TYPE_OPTIONS } from "./data/siteData";
+import { Header } from "./components/Header";
+import { Hero } from "./components/Hero";
+import { PracticeAreas } from "./components/PracticeAreas";
+import { About } from "./components/About";
+import { Process } from "./components/Process";
+import { Testimonials } from "./components/Testimonials";
+import { FAQ } from "./components/FAQ";
+import { Contact } from "./components/Contact";
+import { Footer } from "./components/Footer";
+import {
+  AccessibilityModal,
+  AccessibilityTools,
+} from "./components/AccessibilityModal";
 
-export const scroll = new SmoothScroll('a[href*="#"]', {
-  speed: 1000,
-  speedAsDuration: true,
-});
+export default function App() {
+  const [selectedCaseType, setSelectedCaseType] = useState(
+    CASE_TYPE_OPTIONS[0]
+  );
+  const [a11yOpen, setA11yOpen] = useState(false);
+  const pageContainerRef = useRef(null);
+  const a11yOpenerRef = useRef(null);
 
-const App = () => {
-  const [landingPageData, setLandingPageData] = useState({});
-  useEffect(() => {
-    setLandingPageData(JsonData);
+  const openAccessibility = useCallback((e) => {
+    a11yOpenerRef.current = e?.currentTarget || document.activeElement;
+    setA11yOpen(true);
   }, []);
+  const closeAccessibility = useCallback(() => setA11yOpen(false), []);
+
+  useEffect(() => {
+    const el = pageContainerRef.current;
+    if (!el) return;
+    el.inert = a11yOpen;
+    if (!a11yOpen) {
+      const opener = a11yOpenerRef.current;
+      a11yOpenerRef.current = null;
+      if (opener && opener.isConnected && typeof opener.focus === "function") {
+        opener.focus();
+      }
+    }
+    return () => {
+      el.inert = false;
+    };
+  }, [a11yOpen]);
 
   return (
-    <div>
-      <Navigation />
-      <Header data={landingPageData.Header} />
-      <Features data={landingPageData.Features} />
-      <About data={landingPageData.About} />
-      <Services data={landingPageData.Services} />
-      <Gallery data={landingPageData.Gallery} />
-      <Testimonials data={landingPageData.Testimonials} />
+    <div id="top">
+      <div
+        ref={pageContainerRef}
+        aria-hidden={a11yOpen ? "true" : undefined}
+      >
+        <a href="#main-content" className="skip-link">
+          דלגו לתוכן הראשי
+        </a>
 
-      <Contact data={landingPageData.Contact} />
+        <Header />
+
+        <main id="main-content">
+          <Hero
+            selectedCaseType={selectedCaseType}
+            onSelectCaseType={setSelectedCaseType}
+          />
+          <PracticeAreas onSelectCaseType={setSelectedCaseType} />
+          <About />
+          <Process />
+          <Testimonials />
+          <FAQ />
+          <Contact
+            selectedCaseType={selectedCaseType}
+            onSelectCaseType={setSelectedCaseType}
+          />
+        </main>
+
+        <Footer
+          a11yOpen={a11yOpen}
+          onOpenAccessibility={openAccessibility}
+        />
+
+        <AccessibilityTools open={a11yOpen} onOpen={openAccessibility} />
+      </div>
+
+      <AccessibilityModal open={a11yOpen} onClose={closeAccessibility} />
     </div>
   );
-};
-
-export default App;
+}

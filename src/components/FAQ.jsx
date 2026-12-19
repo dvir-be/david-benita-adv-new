@@ -1,0 +1,65 @@
+import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { FAQ_ITEMS } from "../data/siteData";
+
+export function FAQ() {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  const toggleIndex = (idx) => {
+    setOpenIndex((current) => (current === idx ? -1 : idx));
+  };
+
+  return (
+    <section id="faq" className="faq-section" aria-labelledby="faq-heading">
+      <div className="container faq-container">
+        <h2
+          id="faq-heading"
+          className="section-heading section-heading-spaced"
+        >
+          שאלות נפוצות
+        </h2>
+
+        <div className="faq-list">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            const buttonId = `faq-trigger-${idx}`;
+            const panelId = `faq-panel-${idx}`;
+            return (
+              <div
+                key={item.question}
+                className={`faq-item${isOpen ? " open" : ""}`}
+              >
+                <h3 className="faq-heading">
+                  <button
+                    id={buttonId}
+                    type="button"
+                    className="faq-trigger"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleIndex(idx)}
+                  >
+                    <span className="faq-question">{item.question}</span>
+                    <ChevronDown
+                      size={21}
+                      className="faq-chevron"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </h3>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  className="faq-panel"
+                  hidden={!isOpen}
+                >
+                  <p>{item.answer}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
