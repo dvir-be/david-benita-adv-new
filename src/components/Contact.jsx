@@ -12,7 +12,12 @@ import { WhatsAppIcon } from "./Icons";
 
 const REQUEST_TIMEOUT_MS = 12000;
 
-export function Contact({ selectedCaseType, onSelectCaseType }) {
+export function Contact({
+  selectedCaseType,
+  onSelectCaseType,
+  prefill,
+  onPrefillConsumed,
+}) {
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -32,6 +37,20 @@ export function Contact({ selectedCaseType, onSelectCaseType }) {
       setStatus((prev) => (prev?.waFallbackUrl ? null : prev));
     }
   }, [selectedCaseType]);
+
+  useEffect(() => {
+    if (!prefill) return;
+    setForm((prev) => ({
+      ...prev,
+      caseType: prefill.caseType || prev.caseType,
+      name: prefill.name || prev.name,
+      phone: prefill.phone || prev.phone,
+      notes: prefill.notes || prev.notes,
+    }));
+    setStatus(null);
+    setInvalidField("");
+    onPrefillConsumed?.();
+  }, [prefill, onPrefillConsumed]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -64,7 +83,7 @@ export function Contact({ selectedCaseType, onSelectCaseType }) {
     }
     lines.push(`תחום הפנייה: ${form.caseType}`);
     if (form.notes.trim()) {
-      lines.push(`פרטי המקרה: ${form.notes.trim()}`);
+      lines.push(`פרטי המקרה:\n${form.notes.trim()}`);
     }
     return lines.join("\n");
   };

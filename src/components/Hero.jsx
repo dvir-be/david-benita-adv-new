@@ -1,72 +1,28 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { motion } from "framer-motion";
 import { MapPin, Phone, ShieldCheck } from "lucide-react";
-import {
-  CASE_TYPE_OPTIONS,
-  FIRM,
-  HERO,
-  buildWhatsAppUrl,
-  isValidIsraeliPhone,
-} from "../data/siteData";
+import { FIRM, HERO, buildWhatsAppUrl } from "../data/siteData";
+import { HERO_ENTRANCE } from "../lib/motion";
 import { WhatsAppIcon } from "./Icons";
+import { CaseWizard } from "./CaseWizard";
 
-export function Hero({ selectedCaseType, onSelectCaseType }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [caseType, setCaseType] = useState(
-    selectedCaseType || CASE_TYPE_OPTIONS[0]
-  );
-  const [error, setError] = useState("");
-  const [invalidField, setInvalidField] = useState("");
-  const [lastWaUrl, setLastWaUrl] = useState("");
-
-  useEffect(() => {
-    if (selectedCaseType) {
-      setCaseType(selectedCaseType);
-      setLastWaUrl("");
-    }
-  }, [selectedCaseType]);
-
-  const handleQuickWhatsApp = (e) => {
-    e.preventDefault();
-    const trimmedName = name.trim();
-    const trimmedPhone = phone.trim();
-
-    if (!trimmedName) {
-      setInvalidField("name");
-      setError("אנא הזינו שם מלא כדי שנוכל לחזור אליכם.");
-      setLastWaUrl("");
-      return;
-    }
-
-    if (!trimmedPhone || !isValidIsraeliPhone(trimmedPhone)) {
-      setInvalidField("phone");
-      setError("אנא הזינו מספר טלפון ישראלי תקין (לדוגמה: 050-624-7777).");
-      setLastWaUrl("");
-      return;
-    }
-
-    setError("");
-    setInvalidField("");
-    const msg = [
-      "שלום עו״ד דוד בניטה,",
-      `שם: ${trimmedName}`,
-      `טלפון: ${trimmedPhone}`,
-      `תחום הפנייה: ${caseType}`,
-      "אשמח לבדיקת זכאות וייעוץ ראשוני ללא עלות.",
-    ].join("\n");
-
-    const url = buildWhatsAppUrl(msg);
-    setLastWaUrl(url);
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
-
+export function Hero({
+  selectedCaseType,
+  onSelectCaseType,
+  onProceedToEmail,
+}) {
   const directWaUrl = buildWhatsAppUrl();
 
   return (
     <section className="hero-section" aria-labelledby="hero-title">
       <div className="container hero-grid">
         {/* Right Column (RTL Start): Headline & Primary CTAs */}
-        <div className="hero-copy">
+        <motion.div
+          className="hero-copy"
+          initial={{ opacity: 0.92, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={HERO_ENTRANCE}
+        >
           <div className="hero-badge">
             <ShieldCheck size={17} aria-hidden="true" />
             <span>{HERO.promise}</span>
@@ -74,7 +30,7 @@ export function Hero({ selectedCaseType, onSelectCaseType }) {
 
           <div>
             <p className="hero-eyebrow">{HERO.eyebrow}</p>
-            <h1 id="hero-title" className="hero-title">
+            <h1 id="hero-title" tabIndex={-1} className="hero-title">
               {HERO.headline}
             </h1>
           </div>
@@ -98,10 +54,15 @@ export function Hero({ selectedCaseType, onSelectCaseType }) {
               <span>פנייה מהירה בוואטסאפ</span>
             </a>
           </div>
-        </div>
+        </motion.div>
 
         {/* Center Column: Real Supreme Court Photograph */}
-        <figure className="hero-portrait-card">
+        <motion.figure
+          className="hero-portrait-card"
+          initial={{ opacity: 0.92, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ ...HERO_ENTRANCE, delay: 0.06 }}
+        >
           <div className="hero-portrait-media">
             <picture>
               <source
@@ -122,135 +83,21 @@ export function Hero({ selectedCaseType, onSelectCaseType }) {
             <MapPin size={15} aria-hidden="true" />
             <span>{HERO.photoCaption}</span>
           </figcaption>
-        </figure>
+        </motion.figure>
 
-        {/* Left Column (RTL End): Above-the-Fold Quick Case Triage Card */}
-        <form
-          className="triage-card"
-          onSubmit={handleQuickWhatsApp}
-          noValidate
-          aria-labelledby="triage-heading"
+        {/* Left Column (RTL End): Interactive 3-Step Eligibility Wizard */}
+        <motion.div
+          className="hero-wizard-wrap"
+          initial={{ opacity: 0.92, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...HERO_ENTRANCE, delay: 0.12 }}
         >
-          <div>
-            <h2 id="triage-heading" className="triage-title">
-              בדיקת זכאות מהירה
-            </h2>
-            <p className="triage-subtitle">
-              בחרו את סוג הפגיעה והשאירו טלפון לחזרה מהירה:
-            </p>
-          </div>
-
-          <div className="triage-fields">
-            <div>
-              <label htmlFor="hero-name" className="sr-only">
-                שם מלא
-              </label>
-              <input
-                id="hero-name"
-                type="text"
-                name="heroName"
-                autoComplete="name"
-                maxLength={100}
-                placeholder="שם מלא"
-                value={name}
-                aria-invalid={invalidField === "name" ? "true" : undefined}
-                aria-describedby={
-                  invalidField === "name" && error
-                    ? "hero-triage-error"
-                    : undefined
-                }
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (error) {
-                    setError("");
-                    setInvalidField("");
-                  }
-                  if (lastWaUrl) setLastWaUrl("");
-                }}
-                className="field-input"
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="hero-phone" className="sr-only">
-                מספר טלפון
-              </label>
-              <input
-                id="hero-phone"
-                type="tel"
-                name="heroPhone"
-                autoComplete="tel"
-                maxLength={30}
-                placeholder="050-000-0000"
-                value={phone}
-                aria-invalid={invalidField === "phone" ? "true" : undefined}
-                aria-describedby={
-                  invalidField === "phone" && error
-                    ? "hero-triage-error"
-                    : undefined
-                }
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  if (error) {
-                    setError("");
-                    setInvalidField("");
-                  }
-                  if (lastWaUrl) setLastWaUrl("");
-                }}
-                className="field-input field-input-ltr"
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="hero-area" className="sr-only">
-                תחום הפנייה
-              </label>
-              <select
-                id="hero-area"
-                name="heroArea"
-                value={caseType}
-                onChange={(e) => {
-                  setCaseType(e.target.value);
-                  onSelectCaseType(e.target.value);
-                  if (lastWaUrl) setLastWaUrl("");
-                }}
-                className="field-select"
-              >
-                {CASE_TYPE_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div aria-live="assertive" aria-atomic="true">
-              {error && (
-                <p id="hero-triage-error" className="triage-error">
-                  {error}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <button type="submit" className="btn btn-whatsapp triage-btn">
-            <WhatsAppIcon size={18} />
-            <span>שלח בוואטסאפ</span>
-          </button>
-
-          <div aria-live="polite" aria-atomic="true">
-            {lastWaUrl && (
-              <p className="triage-helper">
-                חלון הוואטסאפ לא נפתח?{" "}
-                <a href={lastWaUrl} target="_blank" rel="noopener noreferrer">
-                  לחצו כאן לשליחה ישירה
-                </a>
-              </p>
-            )}
-          </div>
-        </form>
+          <CaseWizard
+            selectedCaseType={selectedCaseType}
+            onSelectCaseType={onSelectCaseType}
+            onProceedToEmail={onProceedToEmail}
+          />
+        </motion.div>
       </div>
     </section>
   );

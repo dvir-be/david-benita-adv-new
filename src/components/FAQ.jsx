@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { FAQ_ITEMS } from "../data/siteData";
+import { ACCORDION_TRANSITION } from "../lib/motion";
 
 export function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
@@ -35,7 +37,7 @@ export function FAQ() {
                     type="button"
                     className="faq-trigger"
                     aria-expanded={isOpen}
-                    aria-controls={panelId}
+                    aria-controls={isOpen ? panelId : undefined}
                     onClick={() => toggleIndex(idx)}
                   >
                     <span className="faq-question">{item.question}</span>
@@ -46,15 +48,24 @@ export function FAQ() {
                     />
                   </button>
                 </h3>
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={buttonId}
-                  className="faq-panel"
-                  hidden={!isOpen}
-                >
-                  <p>{item.answer}</p>
-                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      className="faq-panel-wrap"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={ACCORDION_TRANSITION}
+                    >
+                      <div className="faq-panel">
+                        <p>{item.answer}</p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

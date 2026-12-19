@@ -2,8 +2,20 @@ import React from "react";
 import { FIRM, NAV_LINKS } from "../data/siteData";
 import { FirmLogo } from "./FirmLogo";
 
-export function Footer({ a11yOpen, onOpenAccessibility }) {
+export function Footer({
+  activeGuideId,
+  onNavigateSection,
+  a11yOpen,
+  onOpenAccessibility,
+}) {
   const year = new Date().getFullYear();
+
+  const handleLinkClick = (e, href) => {
+    if (activeGuideId) {
+      e.preventDefault();
+      onNavigateSection(href.replace(/^#/, ""));
+    }
+  };
 
   return (
     <footer className="site-footer">
@@ -21,7 +33,11 @@ export function Footer({ a11yOpen, onOpenAccessibility }) {
 
           <nav className="footer-nav" aria-label="קישורי תחתית העמוד">
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href}>
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => handleLinkClick(e, link.href)}
+              >
                 {link.label}
               </a>
             ))}

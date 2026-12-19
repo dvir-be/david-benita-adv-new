@@ -9,19 +9,25 @@ export function Process() {
       aria-labelledby="process-heading"
     >
       <div className="container">
-        <h2
-          id="process-heading"
-          className="section-heading section-heading-spaced"
-        >
-          איך התהליך עובד?
-        </h2>
+        <div className="process-header">
+          <h2 id="process-heading" className="process-heading">
+            איך התהליך עובד?
+          </h2>
+          <p className="process-lead">
+            ארבעה שלבים ברורים מהשיחה הראשונה ועד לקבלת הפיצוי, בליווי אישי של
+            עו״ד דוד בניטה.
+          </p>
+        </div>
 
         <ol className="process-grid">
           {PROCESS_STEPS.map((step) => (
             <li key={step.number} className="process-card">
-              <span className="process-num ltr-num" aria-hidden="true">
-                {step.number}
-              </span>
+              <div className="process-step-top">
+                <span className="process-num ltr-num" aria-hidden="true">
+                  0{step.number}
+                </span>
+                <span className="process-rail" aria-hidden="true" />
+              </div>
               <h3 className="process-title">{step.title}</h3>
               <p className="process-desc">{step.description}</p>
             </li>

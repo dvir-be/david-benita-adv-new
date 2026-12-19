@@ -1,15 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { Menu, Phone, X } from "lucide-react";
 import { FIRM, NAV_LINKS, buildWhatsAppUrl } from "../data/siteData";
 import { WhatsAppIcon } from "./Icons";
 import { FirmLogo } from "./FirmLogo";
 
-export function Header() {
+export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef(null);
   const menuBtnRef = useRef(null);
   const firstDrawerLinkRef = useRef(null);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -59,6 +67,22 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  const handleBrandClick = (e) => {
+    setMenuOpen(false);
+    if (activeGuideId) {
+      e.preventDefault();
+      onGoHome();
+    }
+  };
+
+  const handleNavClick = (e, href) => {
+    setMenuOpen(false);
+    if (activeGuideId) {
+      e.preventDefault();
+      onNavigateSection(href.replace(/^#/, ""));
+    }
+  };
+
   const waUrl = buildWhatsAppUrl();
 
   return (
@@ -70,7 +94,7 @@ export function Header() {
         <a
           href="#top"
           className="brand-mark"
-          onClick={() => setMenuOpen(false)}
+          onClick={handleBrandClick}
           aria-label={`${FIRM.name} - חזרה לראש העמוד`}
         >
           <FirmLogo className="brand-logo-svg" />
@@ -82,7 +106,12 @@ export function Header() {
 
         <nav className="desktop-nav" aria-label="ניווט ראשי">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="nav-link">
+            <a
+              key={link.href}
+              href={link.href}
+              className="nav-link"
+              onClick={(e) => handleNavClick(e, link.href)}
+            >
               {link.label}
             </a>
           ))}
@@ -126,6 +155,13 @@ export function Header() {
         </div>
       </div>
 
+      {/* Scroll-linked reading progress hairline */}
+      <motion.div
+        className="scroll-progress-bar"
+        style={{ scaleX: smoothProgress }}
+        aria-hidden="true"
+      />
+
       <div
         id="mobile-nav-drawer"
         className={`mobile-drawer${menuOpen ? " open" : ""}`}
@@ -139,7 +175,7 @@ export function Header() {
                   ref={idx === 0 ? firstDrawerLinkRef : undefined}
                   href={link.href}
                   className="mobile-nav-link"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => handleNavClick(e, link.href)}
                 >
                   {link.label}
                 </a>
