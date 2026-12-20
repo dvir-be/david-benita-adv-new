@@ -237,8 +237,8 @@ export function Contact({
             צרו קשר והגעה למשרד
           </h2>
           <p className="contact-form-sub">
-            ייעוץ ראשוני ללא עלות והתחייבות. שלחו פנייה ישירות במייל או
-            בוואטסאפ.
+            אנו עומדים לרשותכם ונשמח להעניק לכם שירות משפטי מקצועי ואישי.
+            השאירו את פרטיכם במייל או בוואטסאפ ונחזור אליכם בהקדם.
           </p>
 
           <form
@@ -349,7 +349,7 @@ export function Contact({
                 name="notes"
                 rows={4}
                 maxLength={1500}
-                placeholder="תארו בקצרה את פרטי המקרה..."
+                placeholder="תארו בקצרה את נושא הפנייה..."
                 value={form.notes}
                 onChange={handleChange}
                 className="field-textarea"
@@ -456,7 +456,7 @@ export function Contact({
 
           <div className="map-wrap">
             <iframe
-              title="מפת הגעה למשרד עו״ד דוד בניטה, הרב קוק 19, ירושלים"
+              title={`מפת הגעה אל ${FIRM.fullName}, ${FIRM.address}`}
               src={FIRM.mapEmbedUrl}
               className="map-iframe"
               loading="lazy"

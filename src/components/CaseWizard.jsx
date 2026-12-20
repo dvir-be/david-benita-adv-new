@@ -2,16 +2,13 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Mail } from "lucide-react";
 import {
-  CASE_TYPE_OPTIONS,
+  PRACTICE_AREAS,
   buildWhatsAppUrl,
   isValidIsraeliPhone,
 } from "../data/siteData";
-import {
-  WIZARD_MEDICAL_OPTIONS,
-  WIZARD_TIMING_OPTIONS,
-} from "../data/practiceGuides";
+import { WIZARD_CONFIG_BY_DEPT } from "../data/practiceGuides";
 import { STEP_TRANSITION } from "../lib/motion";
-import { WhatsAppIcon } from "./Icons";
+import { PracticeIcon, WhatsAppIcon } from "./Icons";
 
 const WIZARD_VARIANTS = {
   enter: (dir) => ({ opacity: 0, x: dir * -14 }),
@@ -19,18 +16,27 @@ const WIZARD_VARIANTS = {
   exit: (dir) => ({ opacity: 0, x: dir * 14 }),
 };
 
+const DEFAULT_DEPT = PRACTICE_AREAS[0].title;
+
+function getDeptConfig(deptTitle) {
+  return WIZARD_CONFIG_BY_DEPT[deptTitle] || WIZARD_CONFIG_BY_DEPT[DEFAULT_DEPT];
+}
+
 export function CaseWizard({
   selectedCaseType,
   onSelectCaseType,
   onProceedToEmail,
 }) {
+  const initialDept = WIZARD_CONFIG_BY_DEPT[selectedCaseType]
+    ? selectedCaseType
+    : DEFAULT_DEPT;
+  const initialConfig = getDeptConfig(initialDept);
+
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
-  const [caseType, setCaseType] = useState(
-    selectedCaseType || CASE_TYPE_OPTIONS[0]
-  );
-  const [timing, setTiming] = useState(WIZARD_TIMING_OPTIONS[0]);
-  const [medical, setMedical] = useState(WIZARD_MEDICAL_OPTIONS[0]);
+  const [caseType, setCaseType] = useState(initialDept);
+  const [topic, setTopic] = useState(initialConfig.topics[0]);
+  const [stage, setStage] = useState(initialConfig.stages[0]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -38,31 +44,40 @@ export function CaseWizard({
   const [lastWaUrl, setLastWaUrl] = useState("");
 
   useEffect(() => {
-    if (selectedCaseType) {
+    if (selectedCaseType && WIZARD_CONFIG_BY_DEPT[selectedCaseType]) {
       setCaseType(selectedCaseType);
+      const nextCfg = getDeptConfig(selectedCaseType);
+      setTopic(nextCfg.topics[0]);
+      setStage(nextCfg.stages[0]);
       setLastWaUrl("");
     }
   }, [selectedCaseType]);
+
+  const deptConfig = getDeptConfig(caseType);
 
   const goToStep = (nextStep) => {
     setDirection(nextStep > step ? 1 : -1);
     setError("");
     setInvalidField("");
+    setLastWaUrl("");
     setStep(nextStep);
   };
 
-  const handlePickArea = (option) => {
-    setCaseType(option);
-    onSelectCaseType(option);
+  const handlePickArea = (deptTitle) => {
+    setCaseType(deptTitle);
+    const nextCfg = getDeptConfig(deptTitle);
+    setTopic(nextCfg.topics[0]);
+    setStage(nextCfg.stages[0]);
+    onSelectCaseType(deptTitle);
     setLastWaUrl("");
     goToStep(2);
   };
 
   const buildStructuredSummary = () => {
     return [
-      `תחום הפנייה: ${caseType}`,
-      `מועד האירוע: ${timing}`,
-      `תיעוד רפואי: ${medical}`,
+      `מחלקה: ${caseType}`,
+      `נושא הפנייה: ${topic}`,
+      `סטטוס: ${stage}`,
     ].join("\n");
   };
 
@@ -98,7 +113,7 @@ export function CaseWizard({
       `שם: ${name.trim()}`,
       `טלפון: ${phone.trim()}`,
       buildStructuredSummary(),
-      "אשמח לבדיקת זכאות וייעוץ ראשוני ללא עלות.",
+      "אשמח לתיאום פגישת ייעוץ ולקבלת פרטים נוספים.",
     ].join("\n");
 
     const url = buildWhatsAppUrl(msg);
@@ -116,21 +131,19 @@ export function CaseWizard({
   };
 
   return (
-    <div className="triage-card" aria-labelledby="triage-heading">
+    <section className="triage-card" aria-labelledby="triage-heading">
       <div className="triage-top">
         <div className="triage-head-row">
           <h2 id="triage-heading" className="triage-title">
-            בדיקת זכאות מהירה
+            תיאום פגישת ייעוץ ובדיקת התאמה
           </h2>
-          <span className="wizard-step-counter ltr-num">
-            {step} / 3
-          </span>
+          <span className="wizard-step-counter ltr-num">{step} / 3</span>
         </div>
 
         <div
           className="wizard-progress-track"
           role="progressbar"
-          aria-label="התקדמות בבדיקת הזכאות"
+          aria-label="התקדמות בתיאום פגישת הייעוץ"
           aria-valuenow={step}
           aria-valuemin={1}
           aria-valuemax={3}
@@ -158,25 +171,37 @@ export function CaseWizard({
               className="wizard-panel"
             >
               <p className="triage-subtitle">
-                שלב 1: באיזה תחום נגרמה הפגיעה?
+                שלב 1: בחרו את המחלקה הרלוונטית לפנייתכם
               </p>
               <div
-                className="wizard-pill-grid"
+                className="wizard-dept-list"
                 role="group"
-                aria-label="בחירת תחום הפנייה"
+                aria-label="בחירת מחלקה במשרד"
               >
-                {CASE_TYPE_OPTIONS.map((option) => {
-                  const active = caseType === option;
+                {PRACTICE_AREAS.map((area) => {
+                  const active = caseType === area.title;
                   return (
                     <button
-                      key={option}
+                      key={area.id}
                       type="button"
-                      className={`wizard-pill${active ? " active" : ""}`}
+                      className={`wizard-dept-btn${active ? " active" : ""}`}
                       aria-pressed={active}
-                      onClick={() => handlePickArea(option)}
+                      onClick={() => handlePickArea(area.title)}
                     >
-                      <span>{option}</span>
-                      {active && <Check size={14} aria-hidden="true" />}
+                      <span className="wizard-dept-icon">
+                        <PracticeIcon name={area.icon} size={18} />
+                      </span>
+                      <span className="wizard-dept-copy">
+                        <span className="wizard-dept-title">{area.title}</span>
+                        <span className="wizard-dept-sub">{area.summary}</span>
+                      </span>
+                      {active && (
+                        <Check
+                          size={16}
+                          className="wizard-dept-check"
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -184,7 +209,10 @@ export function CaseWizard({
               <button
                 type="button"
                 className="btn btn-primary triage-btn"
-                onClick={() => goToStep(2)}
+                onClick={() => {
+                  onSelectCaseType(caseType);
+                  goToStep(2);
+                }}
               >
                 <span>המשך לשלב הבא</span>
                 <ArrowLeft size={16} aria-hidden="true" />
@@ -204,25 +232,28 @@ export function CaseWizard({
               className="wizard-panel"
             >
               <p className="triage-subtitle">
-                שלב 2: פרטים קצרים על המקרה ({caseType})
+                שלב 2: פרטים קצרים ({caseType})
               </p>
 
               <div className="wizard-group">
-                <span id="wizard-timing-label" className="wizard-group-label">
-                  מתי אירע האירוע?
+                <span id="wizard-topic-label" className="wizard-group-label">
+                  {deptConfig.topicLabel}
                 </span>
                 <div
                   className="wizard-choice-row"
                   role="group"
-                  aria-labelledby="wizard-timing-label"
+                  aria-labelledby="wizard-topic-label"
                 >
-                  {WIZARD_TIMING_OPTIONS.map((item) => (
+                  {deptConfig.topics.map((item) => (
                     <button
                       key={item}
                       type="button"
-                      className={`wizard-chip${timing === item ? " active" : ""}`}
-                      aria-pressed={timing === item}
-                      onClick={() => setTiming(item)}
+                      className={`wizard-chip${topic === item ? " active" : ""}`}
+                      aria-pressed={topic === item}
+                      onClick={() => {
+                        setTopic(item);
+                        setLastWaUrl("");
+                      }}
                     >
                       {item}
                     </button>
@@ -231,21 +262,24 @@ export function CaseWizard({
               </div>
 
               <div className="wizard-group">
-                <span id="wizard-medical-label" className="wizard-group-label">
-                  מצב תיעוד רפואי:
+                <span id="wizard-stage-label" className="wizard-group-label">
+                  {deptConfig.stageLabel}
                 </span>
                 <div
                   className="wizard-choice-row"
                   role="group"
-                  aria-labelledby="wizard-medical-label"
+                  aria-labelledby="wizard-stage-label"
                 >
-                  {WIZARD_MEDICAL_OPTIONS.map((item) => (
+                  {deptConfig.stages.map((item) => (
                     <button
                       key={item}
                       type="button"
-                      className={`wizard-chip${medical === item ? " active" : ""}`}
-                      aria-pressed={medical === item}
-                      onClick={() => setMedical(item)}
+                      className={`wizard-chip${stage === item ? " active" : ""}`}
+                      aria-pressed={stage === item}
+                      onClick={() => {
+                        setStage(item);
+                        setLastWaUrl("");
+                      }}
                     >
                       {item}
                     </button>
@@ -289,7 +323,7 @@ export function CaseWizard({
             >
               <div className="wizard-summary-strip">
                 <strong>{caseType}</strong>
-                <span>{timing}</span>
+                <span>{topic}</span>
               </div>
 
               <div className="triage-fields">
@@ -406,6 +440,6 @@ export function CaseWizard({
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </section>
   );
 }

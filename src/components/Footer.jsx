@@ -26,7 +26,7 @@ export function Footer({
             <div className="footer-brand">
               <span className="footer-brand-name">{FIRM.fullName}</span>
               <span className="footer-brand-meta">
-                {FIRM.address} • דיני נזיקין וביטוח
+                {FIRM.address} • רישום קבלנים • משרד הפנים • ייפוי כוח מתמשך
               </span>
             </div>
           </div>

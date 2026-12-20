@@ -100,6 +100,7 @@ export default function App() {
         pendingScrollRef.current = sectionId
           ? { sectionId, focusInputId: null }
           : { scrollToTop: true, focusHero: false };
+        flushPendingScroll();
       } else {
         pendingScrollRef.current = null;
       }
@@ -111,7 +112,7 @@ export default function App() {
       window.removeEventListener("popstate", syncFromLocation);
       window.removeEventListener("hashchange", syncFromLocation);
     };
-  }, []);
+  }, [flushPendingScroll]);
 
   useEffect(() => {
     if (!activeGuideId) {
@@ -192,6 +193,14 @@ export default function App() {
     [flushPendingScroll]
   );
 
+  const handleSkipToMain = useCallback((e) => {
+    e.preventDefault();
+    const mainEl = document.getElementById("main-content");
+    if (!mainEl) return;
+    mainEl.scrollIntoView({ behavior: "auto" });
+    mainEl.focus({ preventScroll: true });
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <div id="top">
@@ -199,7 +208,11 @@ export default function App() {
           ref={pageContainerRef}
           aria-hidden={a11yOpen ? "true" : undefined}
         >
-          <a href="#main-content" className="skip-link">
+          <a
+            href="#main-content"
+            className="skip-link"
+            onClick={handleSkipToMain}
+          >
             דלגו לתוכן הראשי
           </a>
 
@@ -209,7 +222,7 @@ export default function App() {
             onGoHome={handleGoHome}
           />
 
-          <main id="main-content">
+          <main id="main-content" tabIndex={-1}>
             <AnimatePresence
               mode="wait"
               initial={false}

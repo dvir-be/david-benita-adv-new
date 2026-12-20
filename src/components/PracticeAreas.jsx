@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, BookOpen } from "lucide-react";
+import { ArrowLeft, BookOpen, Check } from "lucide-react";
 import { FIRM, PRACTICE_AREAS } from "../data/siteData";
 import { PracticeIcon } from "./Icons";
 
@@ -31,16 +31,16 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
         <div className="section-top-row">
           <div>
             <h2 id="practice-heading" className="section-heading">
-              תחומי התמחות ומדריכי זכויות
+              תחומי ההתמחות של משרדנו
             </h2>
             <p className="section-sub-lead">
-              לחצו על כל תחום לפתיחת מדריך מעשי מלא, רשימת מסמכים וצעדים
-              ראשונים.
+              בחרו מחלקה לפתיחת פירוט מלא של תחומי הפעילות, רשימת המסמכים
+              ותיאום פגישת ייעוץ.
             </p>
           </div>
 
           <a href={FIRM.phoneHref} className="instant-call-link">
-            <span>ייעוץ טלפוני מיידי:</span>
+            <span>לתיאום פגישת ייעוץ:</span>
             <span className="ltr-num">{FIRM.phoneDisplay}</span>
           </a>
         </div>
@@ -49,14 +49,31 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
           {PRACTICE_AREAS.map((area) => (
             <article key={area.id} className="practice-card-slot">
               <div className="practice-card">
-                <div>
-                  <div className="practice-card-head">
+                <div className="practice-card-body">
+                  <div className="practice-card-top">
                     <span className="practice-icon-box">
                       <PracticeIcon name={area.icon} size={22} />
                     </span>
-                    <h3 className="practice-card-title">{area.title}</h3>
+                    <span className="practice-count-badge">
+                      {area.serviceCountLabel}
+                    </span>
                   </div>
+
+                  <h3 className="practice-card-title">{area.title}</h3>
+                  <p className="practice-card-motto">{area.subtitle}</p>
                   <p className="practice-card-text">{area.summary}</p>
+
+                  <ul
+                    className="practice-highlights"
+                    aria-label={`שירותים מרכזיים ב${area.title}`}
+                  >
+                    {area.highlights.map((item) => (
+                      <li key={item}>
+                        <Check size={15} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
                 <div className="practice-card-actions">
@@ -67,7 +84,7 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
                   >
                     <span className="practice-trigger-label">
                       <BookOpen size={16} aria-hidden="true" />
-                      <span>מדריך מלא, מסמכים וזכויות</span>
+                      <span>למידע נוסף ופירוט המחלקה</span>
                     </span>
                     <ArrowLeft size={17} aria-hidden="true" />
                   </button>
@@ -77,7 +94,7 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
                     className="practice-quick-link"
                     onClick={() => handleQuickConsult(area.title)}
                   >
-                    בדיקת זכאות מהירה בתחום זה
+                    לתיאום פגישת ייעוץ במחלקה זו
                   </button>
                 </div>
               </div>

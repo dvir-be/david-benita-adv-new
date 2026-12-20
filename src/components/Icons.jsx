@@ -1,19 +1,13 @@
 import React from "react";
 import {
-  Award,
   BadgeCheck,
-  Car,
-  Clock,
   FileCheck2,
+  FileSignature,
   Handshake,
   HardHat,
-  HeartPulse,
   Landmark,
   Scale,
   Shield,
-  ShieldCheck,
-  Star,
-  TrendingUp,
 } from "lucide-react";
 
 export function WhatsAppIcon({ size = 18 }) {
@@ -35,11 +29,9 @@ export function WhatsAppIcon({ size = 18 }) {
 
 const PRACTICE_ICON_MAP = {
   hardhat: HardHat,
-  car: Car,
   landmark: Landmark,
-  shield: ShieldCheck,
+  fileSignature: FileSignature,
   scale: Scale,
-  heart: HeartPulse,
 };
 
 export function PracticeIcon({ name, size = 22 }) {
@@ -48,14 +40,12 @@ export function PracticeIcon({ name, size = 22 }) {
 }
 
 const VALUE_ICON_MAP = {
-  award: Award,
   badgeCheck: BadgeCheck,
   handshake: Handshake,
-  trendingUp: TrendingUp,
-  clock: Clock,
+  landmark: Landmark,
+  scale: Scale,
   shield: Shield,
   fileCheck: FileCheck2,
-  star: Star,
 };
 
 export function ValueIcon({ name, size = 20 }) {

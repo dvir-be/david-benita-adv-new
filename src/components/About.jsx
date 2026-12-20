@@ -23,14 +23,17 @@ export function About() {
           <p className="about-p-emphasis">{ABOUT.closingParagraph}</p>
         </div>
 
-        <ul className="values-grid" aria-label="ערכי המשרד">
-          {ABOUT.values.map((item) => (
-            <li key={item.label} className="value-card">
-              <ValueIcon name={item.icon} size={20} />
-              <span className="value-card-label">{item.label}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="about-values-wrap">
+          <h3 className="about-why-heading">{ABOUT.whyTitle}</h3>
+          <ul className="values-grid" aria-label={ABOUT.whyTitle}>
+            {ABOUT.values.map((item) => (
+              <li key={item.label} className="value-card">
+                <ValueIcon name={item.icon} size={20} />
+                <span className="value-card-label">{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
