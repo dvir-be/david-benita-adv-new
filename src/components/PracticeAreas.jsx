@@ -1,6 +1,10 @@
 import React from "react";
 import { ArrowLeft, BookOpen, Check } from "lucide-react";
-import { FIRM, PRACTICE_AREAS } from "../data/siteData";
+import {
+  DEPARTMENT_AREAS,
+  FIRM,
+  TORT_INSURANCE_AREAS,
+} from "../data/siteData";
 import { PracticeIcon } from "./Icons";
 
 export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
@@ -34,8 +38,8 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
               תחומי ההתמחות של משרדנו
             </h2>
             <p className="section-sub-lead">
-              בחרו מחלקה לפתיחת פירוט מלא של תחומי הפעילות, רשימת המסמכים
-              ותיאום פגישת ייעוץ.
+              שלוש מחלקות הליבה של המשרד. בחרו מחלקה לפתיחת פירוט מלא של תחומי
+              הפעילות, רשימת המסמכים ותיאום פגישת ייעוץ.
             </p>
           </div>
 
@@ -45,10 +49,11 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
           </a>
         </div>
 
+        {/* Primary Band: Three Flagship Office Departments */}
         <div className="practice-grid">
-          {PRACTICE_AREAS.map((area) => (
+          {DEPARTMENT_AREAS.map((area) => (
             <article key={area.id} className="practice-card-slot">
-              <div className="practice-card">
+              <div className="practice-card practice-card-flagship">
                 <div className="practice-card-body">
                   <div className="practice-card-top">
                     <span className="practice-icon-box">
@@ -100,6 +105,61 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
               </div>
             </article>
           ))}
+        </div>
+
+        {/* Secondary Companion Band: Additional Tort & Insurance Areas */}
+        <div
+          className="secondary-practice-box"
+          aria-labelledby="secondary-areas-heading"
+        >
+          <div className="secondary-practice-head">
+            <div>
+              <span className="secondary-practice-eyebrow">
+                תחומי עיסוק נוספים במשרד
+              </span>
+              <h3 id="secondary-areas-heading" className="secondary-practice-title">
+                ייצוג בתביעות נזיקין, תאונות וחברות ביטוח
+              </h3>
+            </div>
+            <p className="secondary-practice-sub">
+              לצד מחלקות הליבה, משרדנו מעניק ליווי וייצוג משפטי גם בתחומים
+              הבאים:
+            </p>
+          </div>
+
+          <div className="secondary-areas-grid">
+            {TORT_INSURANCE_AREAS.map((area) => (
+              <article key={area.id} className="secondary-area-card">
+                <div className="secondary-area-top">
+                  <span className="secondary-area-icon">
+                    <PracticeIcon name={area.icon} size={18} />
+                  </span>
+                  <h4 className="secondary-area-title">{area.title}</h4>
+                </div>
+
+                <p className="secondary-area-text">{area.summary}</p>
+
+                <div className="secondary-area-actions">
+                  <button
+                    type="button"
+                    className="secondary-area-link"
+                    onClick={() => onOpenGuide(area.id)}
+                  >
+                    <span>מדריך וזכויות</span>
+                    <ArrowLeft size={15} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-area-consult"
+                    onClick={() => handleQuickConsult(area.title)}
+                  >
+                    תיאום ייעוץ
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

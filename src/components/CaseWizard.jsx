@@ -2,11 +2,12 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Mail } from "lucide-react";
 import {
-  PRACTICE_AREAS,
+  DEPARTMENT_AREAS,
+  TORT_INSURANCE_AREAS,
   buildWhatsAppUrl,
   isValidIsraeliPhone,
 } from "../data/siteData";
-import { WIZARD_CONFIG_BY_DEPT } from "../data/practiceGuides";
+import { WIZARD_CONFIG_BY_AREA } from "../data/practiceGuides";
 import { STEP_TRANSITION } from "../lib/motion";
 import { PracticeIcon, WhatsAppIcon } from "./Icons";
 
@@ -16,10 +17,10 @@ const WIZARD_VARIANTS = {
   exit: (dir) => ({ opacity: 0, x: dir * 14 }),
 };
 
-const DEFAULT_DEPT = PRACTICE_AREAS[0].title;
+const DEFAULT_AREA = DEPARTMENT_AREAS[0].title;
 
-function getDeptConfig(deptTitle) {
-  return WIZARD_CONFIG_BY_DEPT[deptTitle] || WIZARD_CONFIG_BY_DEPT[DEFAULT_DEPT];
+function getAreaConfig(areaTitle) {
+  return WIZARD_CONFIG_BY_AREA[areaTitle] || WIZARD_CONFIG_BY_AREA[DEFAULT_AREA];
 }
 
 export function CaseWizard({
@@ -27,14 +28,14 @@ export function CaseWizard({
   onSelectCaseType,
   onProceedToEmail,
 }) {
-  const initialDept = WIZARD_CONFIG_BY_DEPT[selectedCaseType]
+  const initialArea = WIZARD_CONFIG_BY_AREA[selectedCaseType]
     ? selectedCaseType
-    : DEFAULT_DEPT;
-  const initialConfig = getDeptConfig(initialDept);
+    : DEFAULT_AREA;
+  const initialConfig = getAreaConfig(initialArea);
 
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
-  const [caseType, setCaseType] = useState(initialDept);
+  const [caseType, setCaseType] = useState(initialArea);
   const [topic, setTopic] = useState(initialConfig.topics[0]);
   const [stage, setStage] = useState(initialConfig.stages[0]);
   const [name, setName] = useState("");
@@ -44,16 +45,16 @@ export function CaseWizard({
   const [lastWaUrl, setLastWaUrl] = useState("");
 
   useEffect(() => {
-    if (selectedCaseType && WIZARD_CONFIG_BY_DEPT[selectedCaseType]) {
+    if (selectedCaseType && WIZARD_CONFIG_BY_AREA[selectedCaseType]) {
       setCaseType(selectedCaseType);
-      const nextCfg = getDeptConfig(selectedCaseType);
+      const nextCfg = getAreaConfig(selectedCaseType);
       setTopic(nextCfg.topics[0]);
       setStage(nextCfg.stages[0]);
       setLastWaUrl("");
     }
   }, [selectedCaseType]);
 
-  const deptConfig = getDeptConfig(caseType);
+  const areaConfig = getAreaConfig(caseType);
 
   const goToStep = (nextStep) => {
     setDirection(nextStep > step ? 1 : -1);
@@ -63,21 +64,21 @@ export function CaseWizard({
     setStep(nextStep);
   };
 
-  const handlePickArea = (deptTitle) => {
-    setCaseType(deptTitle);
-    const nextCfg = getDeptConfig(deptTitle);
+  const handlePickArea = (areaTitle) => {
+    setCaseType(areaTitle);
+    const nextCfg = getAreaConfig(areaTitle);
     setTopic(nextCfg.topics[0]);
     setStage(nextCfg.stages[0]);
-    onSelectCaseType(deptTitle);
+    onSelectCaseType(areaTitle);
     setLastWaUrl("");
     goToStep(2);
   };
 
   const buildStructuredSummary = () => {
     return [
-      `מחלקה: ${caseType}`,
-      `נושא הפנייה: ${topic}`,
-      `סטטוס: ${stage}`,
+      `תחום הפנייה: ${caseType}`,
+      `${areaConfig.topicLabel.replace(/[?:]$/, "")}: ${topic}`,
+      `${areaConfig.stageLabel.replace(/[?:]$/, "")}: ${stage}`,
     ].join("\n");
   };
 
@@ -171,14 +172,16 @@ export function CaseWizard({
               className="wizard-panel"
             >
               <p className="triage-subtitle">
-                שלב 1: בחרו את המחלקה הרלוונטית לפנייתכם
+                שלב 1: בחרו את המחלקה המרכזית לפנייתכם
               </p>
+
+              {/* Primary Tier: 3 Core Departments */}
               <div
                 className="wizard-dept-list"
                 role="group"
-                aria-label="בחירת מחלקה במשרד"
+                aria-label="מחלקות הליבה של המשרד"
               >
-                {PRACTICE_AREAS.map((area) => {
+                {DEPARTMENT_AREAS.map((area) => {
                   const active = caseType === area.title;
                   return (
                     <button
@@ -189,7 +192,7 @@ export function CaseWizard({
                       onClick={() => handlePickArea(area.title)}
                     >
                       <span className="wizard-dept-icon">
-                        <PracticeIcon name={area.icon} size={18} />
+                        <PracticeIcon name={area.icon} size={17} />
                       </span>
                       <span className="wizard-dept-copy">
                         <span className="wizard-dept-title">{area.title}</span>
@@ -197,7 +200,7 @@ export function CaseWizard({
                       </span>
                       {active && (
                         <Check
-                          size={16}
+                          size={15}
                           className="wizard-dept-check"
                           aria-hidden="true"
                         />
@@ -206,6 +209,37 @@ export function CaseWizard({
                   );
                 })}
               </div>
+
+              {/* Secondary Tier: Additional Tort & Insurance Areas */}
+              <div className="wizard-secondary-block">
+                <span
+                  id="wizard-secondary-label"
+                  className="wizard-secondary-label"
+                >
+                  תחומים נוספים (נזיקין וביטוח):
+                </span>
+                <div
+                  className="wizard-secondary-chips"
+                  role="group"
+                  aria-labelledby="wizard-secondary-label"
+                >
+                  {TORT_INSURANCE_AREAS.map((area) => {
+                    const active = caseType === area.title;
+                    return (
+                      <button
+                        key={area.id}
+                        type="button"
+                        className={`wizard-mini-chip${active ? " active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => handlePickArea(area.title)}
+                      >
+                        {area.pillLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <button
                 type="button"
                 className="btn btn-primary triage-btn"
@@ -237,14 +271,14 @@ export function CaseWizard({
 
               <div className="wizard-group">
                 <span id="wizard-topic-label" className="wizard-group-label">
-                  {deptConfig.topicLabel}
+                  {areaConfig.topicLabel}
                 </span>
                 <div
                   className="wizard-choice-row"
                   role="group"
                   aria-labelledby="wizard-topic-label"
                 >
-                  {deptConfig.topics.map((item) => (
+                  {areaConfig.topics.map((item) => (
                     <button
                       key={item}
                       type="button"
@@ -263,14 +297,14 @@ export function CaseWizard({
 
               <div className="wizard-group">
                 <span id="wizard-stage-label" className="wizard-group-label">
-                  {deptConfig.stageLabel}
+                  {areaConfig.stageLabel}
                 </span>
                 <div
                   className="wizard-choice-row"
                   role="group"
                   aria-labelledby="wizard-stage-label"
                 >
-                  {deptConfig.stages.map((item) => (
+                  {areaConfig.stages.map((item) => (
                     <button
                       key={item}
                       type="button"

@@ -670,15 +670,15 @@ html.a11y-large-text .header-btn {
 .wizard-dept-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .wizard-dept-btn {
   width: 100%;
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.65rem 0.75rem;
+  gap: 0.6rem;
+  padding: 0.56rem 0.68rem;
   border-radius: var(--radius-default);
   border: 1px solid var(--color-outline-variant);
   background-color: var(--color-surface-low);
@@ -691,8 +691,8 @@ html.a11y-large-text .header-btn {
 }
 
 .wizard-dept-icon {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 6px;
   background-color: var(--color-primary-container);
   color: var(--color-on-primary-container);
@@ -705,22 +705,22 @@ html.a11y-large-text .header-btn {
 .wizard-dept-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
   flex: 1;
   min-width: 0;
 }
 
 .wizard-dept-title {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.28;
   color: inherit;
 }
 
 .wizard-dept-sub {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.36;
   color: var(--color-on-surface-variant);
 }
 
@@ -752,6 +752,51 @@ html.a11y-large-text .header-btn {
 
 .wizard-dept-btn.active .wizard-dept-sub {
   color: #dbeafe;
+}
+
+.wizard-secondary-block {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.wizard-secondary-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+
+.wizard-secondary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.wizard-mini-chip {
+  padding: 0.3rem 0.56rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-out),
+    border-color var(--duration-state) var(--ease-out),
+    color var(--duration-state) var(--ease-out);
+}
+
+.wizard-mini-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.wizard-mini-chip.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .wizard-group {
@@ -1220,9 +1265,177 @@ html.a11y-high-contrast .practice-trigger {
   color: var(--color-on-primary);
 }
 
+.practice-card-flagship {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  border-color: var(--color-outline);
+}
+
+/* Secondary Section Band (Tort & Insurance Areas - flat, no nested cards) */
+.secondary-practice-box {
+  margin-top: clamp(2.25rem, 4vw, 3rem);
+  padding-top: clamp(1.75rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.secondary-practice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.secondary-practice-eyebrow {
+  display: block;
+  font-size: var(--label-sm);
+  font-weight: 700;
+  color: var(--color-on-surface-variant);
+  margin-bottom: 0.2rem;
+}
+
+.secondary-practice-title {
+  font-size: clamp(1.18rem, 1.5vw, 1.35rem);
+  line-height: 1.32;
+  color: var(--color-secondary);
+}
+
+.secondary-practice-sub {
+  font-size: var(--body-sm);
+  color: var(--color-on-surface-variant);
+  max-width: 54ch;
+}
+
+.secondary-areas-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.secondary-area-card {
+  grid-column: span 2;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.7rem;
+  transition: border-color var(--duration-state) var(--ease-out),
+    box-shadow var(--duration-state) var(--ease-out);
+}
+
+.secondary-area-card:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+.secondary-area-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.secondary-area-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.secondary-area-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface-variant);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.secondary-area-card:hover .secondary-area-icon {
+  color: var(--color-primary);
+  border-color: var(--color-primary-container);
+  background-color: var(--color-primary-container);
+}
+
+.secondary-area-title {
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+  line-height: 1.3;
+}
+
+.secondary-area-text {
+  font-size: var(--body-sm);
+  color: var(--color-on-surface-variant);
+  line-height: 1.55;
+}
+
+.secondary-area-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.secondary-area-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: none;
+  padding: 0.15rem 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.secondary-area-link:hover {
+  text-decoration: underline;
+}
+
+.secondary-area-consult {
+  background: none;
+  border: none;
+  padding: 0.15rem 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+}
+
+.secondary-area-consult:hover {
+  color: var(--color-secondary);
+  text-decoration: underline;
+}
+
 @media (max-width: 960px) {
   .practice-grid {
     grid-template-columns: 1fr;
+  }
+  .secondary-areas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .secondary-area-card,
+  .secondary-area-card:nth-child(n + 4) {
+    grid-column: span 1;
+  }
+  .secondary-area-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .secondary-areas-grid {
+    grid-template-columns: 1fr;
+  }
+  .secondary-area-card:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 
@@ -1259,6 +1472,14 @@ html.a11y-high-contrast .practice-trigger {
   line-height: 1.72;
   color: var(--color-secondary);
   font-weight: 600;
+}
+
+.about-secondary-note {
+  font-size: var(--body-sm);
+  line-height: 1.65;
+  color: var(--color-on-surface-variant);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-outline-variant);
 }
 
 .about-values-wrap {
@@ -2105,7 +2326,15 @@ html.a11y-high-contrast .practice-trigger {
 .guide-switcher {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
+}
+
+.guide-switch-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--color-outline);
+  margin-inline: 0.25rem;
 }
 
 .guide-switch-pill {
@@ -2113,13 +2342,20 @@ html.a11y-high-contrast .practice-trigger {
   border-radius: var(--radius-full);
   border: 1px solid var(--color-outline-variant);
   background-color: var(--color-surface);
-  color: var(--color-on-surface-variant);
+  color: var(--color-secondary);
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color var(--duration-state) var(--ease-out),
     color var(--duration-state) var(--ease-out),
     border-color var(--duration-state) var(--ease-out);
+}
+
+.guide-switch-pill-secondary {
+  background-color: transparent;
+  color: var(--color-on-surface-variant);
+  font-weight: 500;
+  font-size: 0.8rem;
 }
 
 .guide-switch-pill:hover {
@@ -2193,6 +2429,26 @@ html.a11y-high-contrast .practice-trigger {
   color: var(--color-on-surface-dark-variant);
   line-height: 1.72;
   max-width: 56ch;
+}
+
+.guide-deadline-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  max-width: 58ch;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface-dark-elevated);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  color: var(--color-on-surface-dark);
+  font-size: var(--body-sm);
+  line-height: 1.6;
+}
+
+.guide-deadline-box svg {
+  color: var(--color-focus-dark);
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .guide-services-section {
@@ -2432,6 +2688,65 @@ html.a11y-large-text .checklist-actions {
   grid-template-columns: 1fr;
 }
 
+/* Rights & Pitfalls Section (Tort & Insurance Guides) */
+.guide-details-section {
+  padding-block: var(--section-lg);
+  background-color: var(--color-surface-low);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.guide-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.guide-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.guide-panel-warn {
+  border-color: #f5d0a9;
+}
+
+.guide-panel-title {
+  font-size: 1.32rem;
+  color: var(--color-secondary);
+}
+
+.guide-bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.guide-bullet-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: var(--body-md);
+  color: var(--color-on-surface);
+  line-height: 1.62;
+}
+
+.guide-icon-ok {
+  color: var(--color-whatsapp);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.guide-icon-warn {
+  color: #b45309;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
 /* Bottom Guide Consultation Band */
 .guide-cta-band {
   padding-block: var(--section-sm);
@@ -2475,6 +2790,8 @@ html.a11y-high-contrast .wizard-progress-track {
 }
 
 html.a11y-high-contrast .wizard-dept-btn,
+html.a11y-high-contrast .wizard-mini-chip,
+html.a11y-high-contrast .secondary-area-card,
 html.a11y-high-contrast .wizard-chip,
 html.a11y-high-contrast .checklist-btn,
 html.a11y-high-contrast .guide-switch-pill {
@@ -2500,8 +2817,12 @@ html.a11y-high-contrast .guide-switch-pill {
 }
 
 @media (max-width: 960px) {
-  .guide-main-grid {
+  .guide-main-grid,
+  .guide-two-col {
     grid-template-columns: 1fr;
+  }
+  .guide-switch-divider {
+    display: none;
   }
 }
 

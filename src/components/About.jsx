@@ -21,6 +21,9 @@ export function About() {
             </p>
           ))}
           <p className="about-p-emphasis">{ABOUT.closingParagraph}</p>
+          {ABOUT.secondaryNote && (
+            <p className="about-secondary-note">{ABOUT.secondaryNote}</p>
+          )}
         </div>
 
         <div className="about-values-wrap">

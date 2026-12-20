@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Mail, Map, Navigation, Phone } from "lucide-react";
 import {
+  CASE_TYPE_GROUPS,
   CASE_TYPE_OPTIONS,
   FIRM,
   buildWhatsAppUrl,
@@ -331,10 +332,14 @@ export function Contact({
                   onChange={handleChange}
                   className="field-select"
                 >
-                  {CASE_TYPE_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
+                  {CASE_TYPE_GROUPS.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.options.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>

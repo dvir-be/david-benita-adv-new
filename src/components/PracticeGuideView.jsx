@@ -1,14 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
   CheckSquare,
+  Clock,
   FileText,
   Mail,
   Phone,
   Square,
 } from "lucide-react";
-import { FIRM, PRACTICE_AREAS, buildWhatsAppUrl } from "../data/siteData";
+import {
+  DEPARTMENT_AREAS,
+  FIRM,
+  PRACTICE_AREAS,
+  TORT_INSURANCE_AREAS,
+  buildWhatsAppUrl,
+} from "../data/siteData";
 import { DEFAULT_GUIDE_ID, PRACTICE_GUIDES } from "../data/practiceGuides";
 import { VIEW_TRANSITION } from "../lib/motion";
 import { PracticeIcon, WhatsAppIcon } from "./Icons";
@@ -22,6 +31,7 @@ export function PracticeGuideView({
   const guide = PRACTICE_GUIDES[guideId] || PRACTICE_GUIDES[DEFAULT_GUIDE_ID];
   const areaMeta =
     PRACTICE_AREAS.find((a) => a.id === guide.id) || PRACTICE_AREAS[0];
+  const isDepartment = guide.kind === "department";
   const [checkedDocs, setCheckedDocs] = useState([]);
   const headingRef = useRef(null);
 
@@ -75,7 +85,7 @@ export function PracticeGuideView({
       exit={{ opacity: 0, y: -8 }}
       transition={VIEW_TRANSITION}
     >
-      {/* Top Breadcrumb + Department Switcher Bar */}
+      {/* Top Breadcrumb + Practice Area Switcher Bar */}
       <div className="guide-topbar">
         <div className="container guide-topbar-inner">
           <button
@@ -89,19 +99,38 @@ export function PracticeGuideView({
 
           <nav
             className="guide-switcher"
-            aria-label="מעבר בין מחלקות המשרד"
+            aria-label="מעבר בין תחומי ההתמחות של המשרד"
           >
-            {PRACTICE_AREAS.map((area) => {
+            {DEPARTMENT_AREAS.map((area) => {
               const isCurrent = area.id === guide.id;
               return (
                 <button
                   key={area.id}
                   type="button"
-                  className={`guide-switch-pill${isCurrent ? " active" : ""}`}
+                  className={`guide-switch-pill guide-switch-pill-primary${
+                    isCurrent ? " active" : ""
+                  }`}
                   aria-current={isCurrent ? "page" : undefined}
                   onClick={() => onSelectGuide(area.id)}
                 >
-                  {area.title}
+                  {area.pillLabel}
+                </button>
+              );
+            })}
+            <span className="guide-switch-divider" aria-hidden="true" />
+            {TORT_INSURANCE_AREAS.map((area) => {
+              const isCurrent = area.id === guide.id;
+              return (
+                <button
+                  key={area.id}
+                  type="button"
+                  className={`guide-switch-pill guide-switch-pill-secondary${
+                    isCurrent ? " active" : ""
+                  }`}
+                  aria-current={isCurrent ? "page" : undefined}
+                  onClick={() => onSelectGuide(area.id)}
+                >
+                  {area.pillLabel}
                 </button>
               );
             })}
@@ -109,13 +138,15 @@ export function PracticeGuideView({
         </div>
       </div>
 
-      {/* Executive Dark Department Hero */}
+      {/* Executive Dark Hero */}
       <section className="guide-hero">
         <div className="container guide-hero-inner">
           <div className="guide-hero-copy">
             <div className="guide-hero-badge">
               <PracticeIcon name={areaMeta.icon} size={18} />
-              <span>מחלקה מקצועית במשרד</span>
+              <span>
+                {isDepartment ? "מחלקה מקצועית במשרד" : "מדריך משפטי מעשי"}
+              </span>
             </div>
 
             <h1 ref={headingRef} tabIndex={-1} className="guide-title">
@@ -130,6 +161,13 @@ export function PracticeGuideView({
                 </p>
               ))}
             </div>
+
+            {guide.timeLimitNote && (
+              <div className="guide-deadline-box">
+                <Clock size={18} aria-hidden="true" />
+                <p>{guide.timeLimitNote}</p>
+              </div>
+            )}
 
             <div className="hero-actions">
               <a href={FIRM.phoneHref} className="btn btn-primary btn-lg">
@@ -152,44 +190,52 @@ export function PracticeGuideView({
         </div>
       </section>
 
-      {/* Department Services Grid (Exact Verbatim Services from PDF) */}
-      <section
-        className="guide-services-section"
-        aria-labelledby="dept-services-heading"
-      >
-        <div className="container">
-          <div className="section-top-row">
-            <div>
-              <span className="section-eyebrow">{guide.title}</span>
-              <h2 id="dept-services-heading" className="section-heading">
-                תחומי פעילות המחלקה
-              </h2>
-            </div>
-            <span className="practice-count-badge">
-              {areaMeta.serviceCountLabel}
-            </span>
-          </div>
-
-          <ol className="dept-services-grid">
-            {guide.services.map((service, index) => (
-              <li key={service.title} className="dept-service-card">
-                <span className="dept-service-num ltr-num" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
+      {/* Department Sub-Services Grid (For the 3 PDF Departments) */}
+      {guide.services && (
+        <section
+          className="guide-services-section"
+          aria-labelledby="dept-services-heading"
+        >
+          <div className="container">
+            <div className="section-top-row">
+              <div>
+                <span className="section-eyebrow">{guide.title}</span>
+                <h2 id="dept-services-heading" className="section-heading">
+                  תחומי פעילות המחלקה
+                </h2>
+              </div>
+              {areaMeta.serviceCountLabel && (
+                <span className="practice-count-badge">
+                  {areaMeta.serviceCountLabel}
                 </span>
-                <h3 className="dept-service-title">{service.title}</h3>
-                <p className="dept-service-text">{service.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+              )}
+            </div>
 
-      {/* Workflow Steps + Interactive Document Checklist */}
-      <section className="guide-content-section guide-content-tinted">
+            <ol className="dept-services-grid">
+              {guide.services.map((service, index) => (
+                <li key={service.title} className="dept-service-card">
+                  <span className="dept-service-num ltr-num" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="dept-service-title">{service.title}</h3>
+                  <p className="dept-service-text">{service.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {/* Steps + Interactive Document Checklist */}
+      <section
+        className={`guide-content-section${
+          isDepartment ? " guide-content-tinted" : ""
+        }`}
+      >
         <div className="container guide-main-grid">
           <div className="guide-steps-col">
             <h2 className="section-heading guide-section-title">
-              שלבי הטיפול במחלקה
+              {isDepartment ? "שלבי הטיפול במחלקה" : "מה חשוב לעשות עכשיו?"}
             </h2>
             <ol className="guide-steps-list">
               {guide.workflowSteps.map((step, index) => (
@@ -272,7 +318,48 @@ export function PracticeGuideView({
         </div>
       </section>
 
-      {/* Bottom Department Consultation Strip */}
+      {/* Rights & Pitfalls Comparison (For the 5 Tort & Insurance Guides) */}
+      {guide.rights && guide.pitfalls && (
+        <section className="guide-details-section">
+          <div className="container guide-two-col">
+            <div className="guide-panel">
+              <h2 className="guide-panel-title">זכויות וראשי נזק מרכזיים</h2>
+              <ul className="guide-bullet-list">
+                {guide.rights.map((item) => (
+                  <li key={item}>
+                    <CheckCircle2
+                      size={18}
+                      className="guide-icon-ok"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="guide-panel guide-panel-warn">
+              <h2 className="guide-panel-title">
+                טעויות נפוצות שכדאי להימנע מהן
+              </h2>
+              <ul className="guide-bullet-list">
+                {guide.pitfalls.map((item) => (
+                  <li key={item}>
+                    <AlertTriangle
+                      size={18}
+                      className="guide-icon-warn"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Bottom Consultation Strip */}
       <section className="guide-cta-band">
         <div className="container guide-cta-inner">
           <div className="guide-cta-copy">
