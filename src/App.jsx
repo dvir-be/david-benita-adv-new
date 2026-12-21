@@ -1,7 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { CASE_TYPE_OPTIONS } from "./data/siteData";
-import { PRACTICE_GUIDES } from "./data/practiceGuides";
+import {
+  buildRoutePath,
+  getRuntimeSiteOrigin,
+  parseLocationRoute,
+} from "./config/routes";
+import { getRouteSeoMeta } from "./config/seoMeta";
+import { getLocaleBundle } from "./data/localeBundle";
+import { LocaleProvider } from "./context/LocaleContext";
 import { VIEW_TRANSITION } from "./lib/motion";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
@@ -18,34 +24,39 @@ import {
   AccessibilityTools,
 } from "./components/AccessibilityModal";
 
-function parseGuideFromHash(hashValue) {
-  const match = /^#area\/([a-z0-9-]+)$/i.exec(String(hashValue || ""));
-  if (match) {
-    const normalized = match[1].toLowerCase();
-    if (PRACTICE_GUIDES[normalized]) {
-      return normalized;
-    }
-  }
-  return null;
-}
-
 function parseSectionFromHash(hashValue) {
   const match = /^#([a-z0-9-]+)$/i.exec(String(hashValue || ""));
   return match ? match[1] : null;
 }
 
-export default function App() {
+function getInitialRoute(initialPath) {
+  if (typeof initialPath === "string") {
+    return parseLocationRoute(initialPath, "");
+  }
+  if (typeof window !== "undefined") {
+    return parseLocationRoute(window.location.pathname, window.location.hash);
+  }
+  return { lang: "he", guideId: null, isLegacyHash: false };
+}
+
+export default function App({ initialPath = null, isSsr = false }) {
+  const initialRoute = getInitialRoute(initialPath);
+  const initialBundle = getLocaleBundle(initialRoute.lang);
+
+  const [lang, setLang] = useState(initialRoute.lang);
+  const [activeGuideId, setActiveGuideId] = useState(initialRoute.guideId);
   const [selectedCaseType, setSelectedCaseType] = useState(
-    CASE_TYPE_OPTIONS[0]
-  );
-  const [activeGuideId, setActiveGuideId] = useState(() =>
-    parseGuideFromHash(window.location.hash)
+    initialBundle.caseTypeOptions[0]
   );
   const [contactPrefill, setContactPrefill] = useState(null);
   const [a11yOpen, setA11yOpen] = useState(false);
+
   const pageContainerRef = useRef(null);
   const a11yOpenerRef = useRef(null);
   const pendingScrollRef = useRef(null);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const bundle = getLocaleBundle(lang);
 
   const openAccessibility = useCallback((e) => {
     a11yOpenerRef.current = e?.currentTarget || document.activeElement;
@@ -53,6 +64,54 @@ export default function App() {
   }, []);
   const closeAccessibility = useCallback(() => setA11yOpen(false), []);
   const clearContactPrefill = useCallback(() => setContactPrefill(null), []);
+
+  // Upgrade legacy #area/<id> links into clean canonical paths on load
+  useEffect(() => {
+    const parsed = parseLocationRoute(
+      window.location.pathname,
+      window.location.hash
+    );
+    if (parsed.isLegacyHash && parsed.guideId) {
+      const cleanPath = buildRoutePath(parsed.lang, parsed.guideId);
+      window.history.replaceState(null, "", cleanPath);
+      if (parsed.lang !== langRef.current) {
+        const nextBundle = getLocaleBundle(parsed.lang);
+        setLang(parsed.lang);
+        setSelectedCaseType(nextBundle.caseTypeOptions[0]);
+        setContactPrefill(null);
+      }
+      setActiveGuideId(parsed.guideId);
+    }
+  }, []);
+
+  // Keep <html lang>, <title>, meta, canonical, hreflang & OG synced
+  useEffect(() => {
+    const runtimeOrigin = getRuntimeSiteOrigin();
+    const seo = getRouteSeoMeta(lang, activeGuideId, runtimeOrigin);
+    document.documentElement.lang = seo.lang;
+    document.documentElement.dir = seo.dir;
+    document.title = seo.title;
+
+    const setMeta = (selector, attr, val) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, val);
+    };
+
+    setMeta('meta[name="description"]', "content", seo.description);
+    setMeta('link[rel="canonical"]', "href", seo.canonicalUrl);
+    setMeta('link[rel="alternate"][hreflang="he-IL"]', "href", seo.heUrl);
+    setMeta('link[rel="alternate"][hreflang="ar-IL"]', "href", seo.arUrl);
+    setMeta('link[rel="alternate"][hreflang="x-default"]', "href", seo.heUrl);
+    setMeta('meta[property="og:url"]', "content", seo.canonicalUrl);
+    setMeta('meta[property="og:locale"]', "content", seo.ogLocale);
+    setMeta(
+      'meta[property="og:locale:alternate"]',
+      "content",
+      seo.ogLocaleAlternate
+    );
+    setMeta('meta[property="og:title"]', "content", seo.title);
+    setMeta('meta[property="og:description"]', "content", seo.description);
+  }, [lang, activeGuideId]);
 
   const flushPendingScroll = useCallback(() => {
     const target = pendingScrollRef.current;
@@ -93,9 +152,26 @@ export default function App() {
 
   useEffect(() => {
     const syncFromLocation = () => {
-      const nextGuide = parseGuideFromHash(window.location.hash);
-      setActiveGuideId(nextGuide);
-      if (!nextGuide) {
+      const parsed = parseLocationRoute(
+        window.location.pathname,
+        window.location.hash
+      );
+      if (langRef.current !== parsed.lang) {
+        const nextBundle = getLocaleBundle(parsed.lang);
+        setLang(parsed.lang);
+        setSelectedCaseType(nextBundle.caseTypeOptions[0]);
+        setContactPrefill(null);
+      }
+      setActiveGuideId(parsed.guideId);
+
+      if (parsed.isLegacyHash && parsed.guideId) {
+        const cleanPath = buildRoutePath(parsed.lang, parsed.guideId);
+        window.history.replaceState(null, "", cleanPath);
+        pendingScrollRef.current = null;
+        return;
+      }
+
+      if (!parsed.guideId) {
         const sectionId = parseSectionFromHash(window.location.hash);
         pendingScrollRef.current = sectionId
           ? { sectionId, focusInputId: null }
@@ -136,42 +212,66 @@ export default function App() {
     };
   }, [a11yOpen]);
 
-  const handleOpenGuide = useCallback((guideId) => {
-    const normalized = String(guideId || "").toLowerCase();
-    if (!PRACTICE_GUIDES[normalized]) return;
-    pendingScrollRef.current = null;
-    setActiveGuideId(normalized);
-    const targetHash = `#area/${normalized}`;
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, "", targetHash);
-    }
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+  const handleOpenGuide = useCallback(
+    (guideId) => {
+      const normalized = String(guideId || "").toLowerCase();
+      if (!bundle.guides[normalized]) return;
+      pendingScrollRef.current = null;
+      setActiveGuideId(normalized);
+      const targetPath = buildRoutePath(lang, normalized);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState(null, "", targetPath);
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    },
+    [bundle.guides, lang]
+  );
 
   const handleGoHome = useCallback(() => {
     pendingScrollRef.current = { scrollToTop: true, focusHero: true };
     setActiveGuideId(null);
-    if (window.location.hash) {
-      window.history.pushState(
-        null,
-        "",
-        window.location.pathname + window.location.search
-      );
+    const homePath = buildRoutePath(lang, null);
+    if (window.location.pathname !== homePath || window.location.hash) {
+      window.history.pushState(null, "", homePath);
     }
     flushPendingScroll();
-  }, [flushPendingScroll]);
+  }, [flushPendingScroll, lang]);
 
   const handleNavigateSection = useCallback(
     (sectionId) => {
       pendingScrollRef.current = { sectionId, focusInputId: null };
       setActiveGuideId(null);
-      const targetHash = `#${sectionId}`;
-      if (window.location.hash !== targetHash) {
-        window.history.pushState(null, "", targetHash);
+      const targetUrl = `${buildRoutePath(lang, null)}#${sectionId}`;
+      if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
+        window.history.pushState(null, "", targetUrl);
       }
       flushPendingScroll();
     },
-    [flushPendingScroll]
+    [flushPendingScroll, lang]
+  );
+
+  const handleSwitchLanguage = useCallback(
+    (nextLang) => {
+      if (nextLang === lang) return;
+      const nextBundle = getLocaleBundle(nextLang);
+      const currentArea = bundle.practiceAreas.find(
+        (a) => a.title === selectedCaseType
+      );
+      const mappedArea = currentArea
+        ? nextBundle.practiceAreas.find((a) => a.id === currentArea.id)
+        : null;
+
+      setLang(nextLang);
+      setSelectedCaseType(
+        mappedArea ? mappedArea.title : nextBundle.caseTypeOptions[0]
+      );
+      setContactPrefill(null);
+
+      const targetPath = buildRoutePath(nextLang, activeGuideId);
+      const hashKeep = !activeGuideId ? window.location.hash : "";
+      window.history.pushState(null, "", `${targetPath}${hashKeep}`);
+    },
+    [activeGuideId, bundle.practiceAreas, lang, selectedCaseType]
   );
 
   const handleProceedToEmail = useCallback(
@@ -185,12 +285,13 @@ export default function App() {
         focusInputId: "f-name",
       };
       setActiveGuideId(null);
-      if (window.location.hash !== "#contact") {
-        window.history.pushState(null, "", "#contact");
+      const targetUrl = `${buildRoutePath(lang, null)}#contact`;
+      if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
+        window.history.pushState(null, "", targetUrl);
       }
       flushPendingScroll();
     },
-    [flushPendingScroll]
+    [flushPendingScroll, lang]
   );
 
   const handleSkipToMain = useCallback((e) => {
@@ -202,84 +303,89 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div id="top">
-        <div
-          ref={pageContainerRef}
-          aria-hidden={a11yOpen ? "true" : undefined}
-        >
-          <a
-            href="#main-content"
-            className="skip-link"
-            onClick={handleSkipToMain}
+    <LocaleProvider lang={lang}>
+      <MotionConfig reducedMotion={isSsr ? "always" : "user"}>
+        <div id="top">
+          <div
+            ref={pageContainerRef}
+            aria-hidden={a11yOpen ? "true" : undefined}
           >
-            דלגו לתוכן הראשי
-          </a>
-
-          <Header
-            activeGuideId={activeGuideId}
-            onNavigateSection={handleNavigateSection}
-            onGoHome={handleGoHome}
-          />
-
-          <main id="main-content" tabIndex={-1}>
-            <AnimatePresence
-              mode="wait"
-              initial={false}
-              onExitComplete={flushPendingScroll}
+            <a
+              href="#main-content"
+              className="skip-link"
+              onClick={handleSkipToMain}
             >
-              {activeGuideId ? (
-                <PracticeGuideView
-                  key={`guide-${activeGuideId}`}
-                  guideId={activeGuideId}
-                  onSelectGuide={handleOpenGuide}
-                  onBackHome={handleGoHome}
-                  onConsultWithSummary={handleProceedToEmail}
-                />
-              ) : (
-                <motion.div
-                  key="home-level-1"
-                  initial={{ opacity: 0.92 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={VIEW_TRANSITION}
-                >
-                  <Hero
-                    selectedCaseType={selectedCaseType}
-                    onSelectCaseType={setSelectedCaseType}
-                    onProceedToEmail={handleProceedToEmail}
-                  />
-                  <PracticeAreas
-                    onSelectCaseType={setSelectedCaseType}
-                    onOpenGuide={handleOpenGuide}
-                  />
-                  <About />
-                  <Process />
-                  <Testimonials />
-                  <FAQ />
-                  <Contact
-                    selectedCaseType={selectedCaseType}
-                    onSelectCaseType={setSelectedCaseType}
-                    prefill={contactPrefill}
-                    onPrefillConsumed={clearContactPrefill}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </main>
+              {bundle.ui.skipToMain}
+            </a>
 
-          <Footer
-            activeGuideId={activeGuideId}
-            onNavigateSection={handleNavigateSection}
-            a11yOpen={a11yOpen}
-            onOpenAccessibility={openAccessibility}
-          />
+            <Header
+              activeGuideId={activeGuideId}
+              onNavigateSection={handleNavigateSection}
+              onGoHome={handleGoHome}
+              onSwitchLanguage={handleSwitchLanguage}
+            />
 
-          <AccessibilityTools open={a11yOpen} onOpen={openAccessibility} />
+            <main id="main-content" tabIndex={-1}>
+              <AnimatePresence
+                mode="wait"
+                initial={false}
+                onExitComplete={flushPendingScroll}
+              >
+                {activeGuideId ? (
+                  <PracticeGuideView
+                    key={`guide-${lang}-${activeGuideId}`}
+                    guideId={activeGuideId}
+                    isSsr={isSsr}
+                    onSelectGuide={handleOpenGuide}
+                    onBackHome={handleGoHome}
+                    onConsultWithSummary={handleProceedToEmail}
+                  />
+                ) : (
+                  <motion.div
+                    key={`home-level-1-${lang}`}
+                    initial={isSsr ? false : { opacity: 0.94 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={VIEW_TRANSITION}
+                  >
+                    <Hero
+                      isSsr={isSsr}
+                      selectedCaseType={selectedCaseType}
+                      onSelectCaseType={setSelectedCaseType}
+                      onProceedToEmail={handleProceedToEmail}
+                    />
+                    <PracticeAreas
+                      onSelectCaseType={setSelectedCaseType}
+                      onOpenGuide={handleOpenGuide}
+                    />
+                    <About />
+                    <Process />
+                    <Testimonials />
+                    <FAQ />
+                    <Contact
+                      selectedCaseType={selectedCaseType}
+                      onSelectCaseType={setSelectedCaseType}
+                      prefill={contactPrefill}
+                      onPrefillConsumed={clearContactPrefill}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </main>
+
+            <Footer
+              activeGuideId={activeGuideId}
+              onNavigateSection={handleNavigateSection}
+              a11yOpen={a11yOpen}
+              onOpenAccessibility={openAccessibility}
+            />
+
+            <AccessibilityTools open={a11yOpen} onOpen={openAccessibility} />
+          </div>
+
+          <AccessibilityModal open={a11yOpen} onClose={closeAccessibility} />
         </div>
-
-        <AccessibilityModal open={a11yOpen} onClose={closeAccessibility} />
-      </div>
-    </MotionConfig>
+      </MotionConfig>
+    </LocaleProvider>
   );
 }

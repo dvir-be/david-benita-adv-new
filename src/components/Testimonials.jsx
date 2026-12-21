@@ -1,7 +1,9 @@
 import React from "react";
-import { TESTIMONIALS } from "../data/siteData";
+import { useLocale } from "../context/LocaleContext";
 
 export function Testimonials() {
+  const { testimonials, ui } = useLocale();
+
   return (
     <section
       id="testimonials"
@@ -13,11 +15,11 @@ export function Testimonials() {
           id="testimonials-heading"
           className="section-heading section-heading-spaced"
         >
-          מה הלקוחות שלנו אומרים
+          {ui.testimonialsHeading}
         </h2>
 
         <div className="testimonials-grid">
-          {TESTIMONIALS.map((review) => (
+          {testimonials.map((review) => (
             <blockquote key={review.name} className="testimonial-card">
               <p className="testimonial-text">{review.text}</p>
               <footer className="testimonial-footer">

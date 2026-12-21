@@ -1,14 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Mail, Map, Navigation, Phone } from "lucide-react";
 import {
-  CASE_TYPE_GROUPS,
-  CASE_TYPE_OPTIONS,
-  FIRM,
   buildWhatsAppUrl,
   isValidEmail,
   isValidIsraeliPhone,
   truncateForUrl,
 } from "../data/siteData";
+import { useLocale } from "../context/LocaleContext";
 import { WhatsAppIcon } from "./Icons";
 
 const REQUEST_TIMEOUT_MS = 12000;
@@ -19,11 +17,12 @@ export function Contact({
   prefill,
   onPrefillConsumed,
 }) {
+  const { lang, firm, caseTypeGroups, caseTypeOptions, ui } = useLocale();
   const [form, setForm] = useState({
     name: "",
     phone: "",
     email: "",
-    caseType: selectedCaseType || CASE_TYPE_OPTIONS[0],
+    caseType: selectedCaseType || caseTypeOptions[0],
     notes: "",
   });
   const [submitting, setSubmitting] = useState(false);
@@ -33,11 +32,12 @@ export function Contact({
   const isMountedRef = useRef(true);
 
   useEffect(() => {
-    if (selectedCaseType) {
-      setForm((prev) => ({ ...prev, caseType: selectedCaseType }));
-      setStatus((prev) => (prev?.waFallbackUrl ? null : prev));
-    }
-  }, [selectedCaseType]);
+    const validChoice = caseTypeOptions.includes(selectedCaseType)
+      ? selectedCaseType
+      : caseTypeOptions[0];
+    setForm((prev) => ({ ...prev, caseType: validChoice }));
+    setStatus((prev) => (prev?.waFallbackUrl ? null : prev));
+  }, [selectedCaseType, lang, caseTypeOptions]);
 
   useEffect(() => {
     if (!prefill) return;
@@ -75,16 +75,16 @@ export function Contact({
 
   const buildPayloadText = () => {
     const lines = [
-      "שלום עו״ד דוד בניטה,",
-      `שם מלא: ${form.name.trim()}`,
-      `טלפון: ${form.phone.trim()}`,
+      ui.waGreeting,
+      `${ui.waNameLabel}: ${form.name.trim()}`,
+      `${ui.waPhoneLabel}: ${form.phone.trim()}`,
     ];
     if (form.email.trim()) {
-      lines.push(`אימייל: ${form.email.trim()}`);
+      lines.push(`${ui.waEmailLabel}: ${form.email.trim()}`);
     }
-    lines.push(`תחום הפנייה: ${form.caseType}`);
+    lines.push(`${ui.waAreaLabel}: ${form.caseType}`);
     if (form.notes.trim()) {
-      lines.push(`פרטי המקרה:\n${form.notes.trim()}`);
+      lines.push(`${ui.fieldNotes}:\n${form.notes.trim()}`);
     }
     return lines.join("\n");
   };
@@ -94,7 +94,7 @@ export function Contact({
       setInvalidField("name");
       setStatus({
         type: "error",
-        text: "אנא מלאו שם מלא כדי שנוכל לחזור אליכם.",
+        text: ui.nameError,
       });
       return false;
     }
@@ -103,7 +103,7 @@ export function Contact({
       setInvalidField("phone");
       setStatus({
         type: "error",
-        text: "אנא הזינו מספר טלפון ישראלי תקין (לדוגמה: 050-624-7777).",
+        text: ui.phoneExampleError,
       });
       return false;
     }
@@ -112,7 +112,7 @@ export function Contact({
       setInvalidField("email");
       setStatus({
         type: "error",
-        text: "כתובת האימייל שהוזנה אינה תקינה. אנא בדקו או השאירו שדה זה ריק.",
+        text: ui.emailInvalidError,
       });
       return false;
     }
@@ -124,7 +124,7 @@ export function Contact({
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(
       truncateForUrl(
-        `פנייה לייעוץ משפטי: ${form.caseType} (${form.name.trim()})`,
+        `${ui.waAreaLabel}: ${form.caseType} (${form.name.trim()})`,
         220
       )
     );
@@ -133,7 +133,7 @@ export function Contact({
       1500
     );
     const body = encodeURIComponent(bodyText);
-    return `${FIRM.emailHref}?subject=${subject}&body=${body}`;
+    return `${firm.emailHref}?subject=${subject}&body=${body}`;
   };
 
   const handleEmailSubmit = async (e) => {
@@ -153,7 +153,7 @@ export function Contact({
     );
 
     try {
-      const response = await fetch(FIRM.formSubmitEndpoint, {
+      const response = await fetch(firm.formSubmitEndpoint, {
         method: "POST",
         signal: controller.signal,
         headers: {
@@ -161,9 +161,10 @@ export function Contact({
           Accept: "application/json",
         },
         body: JSON.stringify({
-          _subject: `פנייה חדשה מהאתר: ${form.caseType}`,
+          _subject: `פנייה חדשה מהאתר (${lang.toUpperCase()}): ${form.caseType}`,
           _captcha: "false",
           _template: "table",
+          "שפת הפנייה": lang === "ar" ? "ערבית (AR)" : "עברית (HE)",
           "שם מלא": form.name.trim(),
           טלפון: form.phone.trim(),
           אימייל: form.email.trim() || "לא צוין",
@@ -181,7 +182,7 @@ export function Contact({
       if (succeeded) {
         setStatus({
           type: "success",
-          text: "הפנייה נשלחה בהצלחה אל משרד עו״ד דוד בניטה. נחזור אליכם בהקדם האפשרי.",
+          text: ui.emailSuccess,
         });
         setForm((prev) => ({
           name: "",
@@ -197,7 +198,7 @@ export function Contact({
       if (!isMountedRef.current) return;
       setStatus({
         type: "error",
-        text: "לא הצלחנו לשלוח את המייל ישירות כרגע. ניתן לשלוח את הפרטים בלחיצה דרך אפליקציית המייל או בוואטסאפ.",
+        text: ui.emailFail,
         showFallback: true,
       });
     } finally {
@@ -214,16 +215,16 @@ export function Contact({
   const handleWhatsAppSubmit = () => {
     if (submitting) return;
     if (!validateFields()) return;
-    const waUrl = buildWhatsAppUrl(buildPayloadText());
+    const waUrl = buildWhatsAppUrl(buildPayloadText(), firm.whatsappDefaultText);
     setStatus({
       type: "success",
-      text: "פרטי הפנייה מוכנים לשליחה בוואטסאפ.",
+      text: ui.waReadySuccess,
       waFallbackUrl: waUrl,
     });
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
 
-  const directWaUrl = buildWhatsAppUrl();
+  const directWaUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
 
   return (
     <section
@@ -235,12 +236,9 @@ export function Contact({
         {/* Right Column (RTL Start): Full Dual-Send Form */}
         <div className="contact-form-card">
           <h2 id="contact-heading" className="section-heading">
-            צרו קשר והגעה למשרד
+            {ui.contactHeading}
           </h2>
-          <p className="contact-form-sub">
-            אנו עומדים לרשותכם ונשמח להעניק לכם שירות משפטי מקצועי ואישי.
-            השאירו את פרטיכם במייל או בוואטסאפ ונחזור אליכם בהקדם.
-          </p>
+          <p className="contact-form-sub">{ui.contactSub}</p>
 
           <form
             className="contact-form"
@@ -250,7 +248,7 @@ export function Contact({
             <div className="form-row">
               <div className="form-group">
                 <label htmlFor="f-name" className="form-label">
-                  שם מלא *
+                  {ui.fieldFullName}
                 </label>
                 <input
                   id="f-name"
@@ -258,7 +256,7 @@ export function Contact({
                   type="text"
                   autoComplete="name"
                   maxLength={100}
-                  placeholder="ישראל ישראלי"
+                  placeholder={ui.fieldFullNamePlaceholder}
                   value={form.name}
                   aria-invalid={invalidField === "name" ? "true" : undefined}
                   aria-describedby={
@@ -274,7 +272,7 @@ export function Contact({
 
               <div className="form-group">
                 <label htmlFor="f-phone" className="form-label">
-                  טלפון *
+                  {ui.fieldPhone}
                 </label>
                 <input
                   id="f-phone"
@@ -300,7 +298,7 @@ export function Contact({
             <div className="form-row">
               <div className="form-group">
                 <label htmlFor="f-email" className="form-label">
-                  אימייל (אופציונלי)
+                  {ui.fieldEmail}
                 </label>
                 <input
                   id="f-email"
@@ -323,7 +321,7 @@ export function Contact({
 
               <div className="form-group">
                 <label htmlFor="f-area" className="form-label">
-                  תחום הפנייה
+                  {ui.fieldArea}
                 </label>
                 <select
                   id="f-area"
@@ -332,7 +330,7 @@ export function Contact({
                   onChange={handleChange}
                   className="field-select"
                 >
-                  {CASE_TYPE_GROUPS.map((group) => (
+                  {caseTypeGroups.map((group) => (
                     <optgroup key={group.label} label={group.label}>
                       {group.options.map((option) => (
                         <option key={option} value={option}>
@@ -347,14 +345,14 @@ export function Contact({
 
             <div className="form-group">
               <label htmlFor="f-notes" className="form-label">
-                תיאור קצר של המקרה
+                {ui.fieldNotes}
               </label>
               <textarea
                 id="f-notes"
                 name="notes"
                 rows={4}
                 maxLength={1500}
-                placeholder="תארו בקצרה את נושא הפנייה..."
+                placeholder={ui.fieldNotesPlaceholder}
                 value={form.notes}
                 onChange={handleChange}
                 className="field-textarea"
@@ -368,7 +366,7 @@ export function Contact({
                 disabled={submitting}
               >
                 <Mail size={18} aria-hidden="true" />
-                <span>{submitting ? "שולח פנייה..." : "שלח הודעה במייל"}</span>
+                <span>{submitting ? ui.sendingBtn : ui.sendEmailBtn}</span>
               </button>
 
               <button
@@ -378,7 +376,7 @@ export function Contact({
                 onClick={handleWhatsAppSubmit}
               >
                 <WhatsAppIcon size={18} />
-                <span>שלח בוואטסאפ</span>
+                <span>{ui.sendWaBtn}</span>
               </button>
             </div>
 
@@ -389,15 +387,18 @@ export function Contact({
                   {status.showFallback && (
                     <p className="form-status-fallback">
                       <a href={buildMailtoHref()}>
-                        פתיחת פנייה באפליקציית המייל ({FIRM.email})
+                        {ui.openMailApp} ({firm.email})
                       </a>{" "}
                       |{" "}
                       <a
-                        href={buildWhatsAppUrl(buildPayloadText())}
+                        href={buildWhatsAppUrl(
+                          buildPayloadText(),
+                          firm.whatsappDefaultText
+                        )}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        שליחה מיידית בוואטסאפ
+                        {ui.sendNowWa}
                       </a>
                     </p>
                   )}
@@ -411,13 +412,13 @@ export function Contact({
                   <p>{status.text}</p>
                   {status.waFallbackUrl && (
                     <p className="form-status-fallback">
-                      חלון הוואטסאפ לא נפתח אוטומטית?{" "}
+                      {ui.waAutoFail}{" "}
                       <a
                         href={status.waFallbackUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        לחצו כאן לפתיחה ישירה בוואטסאפ
+                        {ui.waOpenDirect}
                       </a>
                     </p>
                   )}
@@ -428,16 +429,16 @@ export function Contact({
         </div>
 
         {/* Left Column (RTL End): Jerusalem Office Card + Real Interactive Map */}
-        <aside className="office-card" aria-label="פרטי המשרד ומפת הגעה">
-          <h3 className="office-title">{FIRM.address}</h3>
+        <aside className="office-card" aria-label={ui.officeCardAria}>
+          <h3 className="office-title">{firm.address}</h3>
 
           <div className="office-links">
             <a
-              href={FIRM.phoneHref}
+              href={firm.phoneHref}
               className="office-link office-link-primary"
             >
               <Phone size={19} aria-hidden="true" />
-              <span className="ltr-num">{FIRM.phoneDisplay}</span>
+              <span className="ltr-num">{firm.phoneDisplay}</span>
             </a>
 
             <a
@@ -447,22 +448,22 @@ export function Contact({
               className="office-link office-link-wa"
             >
               <WhatsAppIcon size={19} />
-              <span>פנייה מהירה בוואטסאפ</span>
+              <span>{ui.whatsappHero}</span>
             </a>
 
             <a
-              href={FIRM.emailHref}
+              href={firm.emailHref}
               className="office-link office-link-email"
             >
               <Mail size={19} aria-hidden="true" />
-              <span className="ltr-num">{FIRM.email}</span>
+              <span className="ltr-num">{firm.email}</span>
             </a>
           </div>
 
           <div className="map-wrap">
             <iframe
-              title={`מפת הגעה אל ${FIRM.fullName}, ${FIRM.address}`}
-              src={FIRM.mapEmbedUrl}
+              title={`${ui.mapTitlePrefix} ${firm.fullName}, ${firm.address}`}
+              src={firm.mapEmbedUrl}
               className="map-iframe"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -471,7 +472,7 @@ export function Contact({
 
           <div className="map-nav-grid">
             <a
-              href={FIRM.googleMapsUrl}
+              href={firm.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary-outline"
@@ -481,7 +482,7 @@ export function Contact({
             </a>
 
             <a
-              href={FIRM.wazeUrl}
+              href={firm.wazeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary-outline"

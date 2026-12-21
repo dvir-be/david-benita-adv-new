@@ -1,11 +1,21 @@
 import React from "react";
-import ReactDOM from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "./styles/tokens.css";
 import "./styles/main.css";
 import App from "./App";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+const rootEl = document.getElementById("root");
+const initialPath =
+  typeof window !== "undefined" ? window.location.pathname : "/";
+
+const appTree = (
   <React.StrictMode>
-    <App />
+    <App initialPath={initialPath} />
   </React.StrictMode>
 );
+
+if (rootEl.firstElementChild) {
+  hydrateRoot(rootEl, appTree);
+} else {
+  createRoot(rootEl).render(appTree);
+}

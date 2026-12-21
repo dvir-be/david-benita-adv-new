@@ -1,5 +1,6 @@
 import React from "react";
-import { FIRM, NAV_LINKS } from "../data/siteData";
+import { buildRoutePath } from "../config/routes";
+import { useLocale } from "../context/LocaleContext";
 import { FirmLogo } from "./FirmLogo";
 
 export function Footer({
@@ -8,9 +9,12 @@ export function Footer({
   a11yOpen,
   onOpenAccessibility,
 }) {
+  const { lang, firm, navLinks, ui } = useLocale();
   const year = new Date().getFullYear();
+  const homePath = buildRoutePath(lang, null);
 
   const handleLinkClick = (e, href) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (activeGuideId) {
       e.preventDefault();
       onNavigateSection(href.replace(/^#/, ""));
@@ -24,19 +28,16 @@ export function Footer({
           <div className="footer-brand-row">
             <FirmLogo className="footer-logo-svg" />
             <div className="footer-brand">
-              <span className="footer-brand-name">{FIRM.fullName}</span>
-              <span className="footer-brand-meta">
-                {FIRM.address} • רישום קבלנים • משרד הפנים • ייפוי כוח מתמשך •
-                נזיקין וביטוח
-              </span>
+              <span className="footer-brand-name">{firm.fullName}</span>
+              <span className="footer-brand-meta">{ui.footerMeta}</span>
             </div>
           </div>
 
-          <nav className="footer-nav" aria-label="קישורי תחתית העמוד">
-            {NAV_LINKS.map((link) => (
+          <nav className="footer-nav" aria-label={ui.footerNavAria}>
+            {navLinks.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={activeGuideId ? `${homePath}${link.href}` : link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
               >
                 {link.label}
@@ -49,18 +50,15 @@ export function Footer({
               aria-expanded={a11yOpen}
               onClick={onOpenAccessibility}
             >
-              הצהרת נגישות
+              {ui.a11yStatementBtn}
             </button>
           </nav>
         </div>
 
         <div className="footer-bottom">
-          <p>
-            המידע באתר נועד למתן מידע כללי בלבד ואינו מהווה ייעוץ משפטי או
-            תחליף לייעוץ משפטי אישי.
-          </p>
-          <span className="ltr-num">
-            © {year} {FIRM.fullName}
+          <p>{ui.footerDisclaimer}</p>
+          <span className="ltr-num" suppressHydrationWarning>
+            © {year} {firm.fullName}
           </span>
         </div>
       </div>

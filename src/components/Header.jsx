@@ -1,11 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { Menu, Phone, X } from "lucide-react";
-import { FIRM, NAV_LINKS, buildWhatsAppUrl } from "../data/siteData";
+import { Globe, Menu, Phone, X } from "lucide-react";
+import { buildRoutePath } from "../config/routes";
+import { buildWhatsAppUrl } from "../data/siteData";
+import { useLocale } from "../context/LocaleContext";
 import { WhatsAppIcon } from "./Icons";
 import { FirmLogo } from "./FirmLogo";
 
-export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
+export function Header({
+  activeGuideId,
+  onNavigateSection,
+  onGoHome,
+  onSwitchLanguage,
+}) {
+  const { lang, firm, navLinks, ui } = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef(null);
@@ -27,7 +35,7 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
   }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1281px)");
+    const mq = window.matchMedia("(min-width: 1341px)");
     const handleResize = (e) => {
       if (e.matches) setMenuOpen(false);
     };
@@ -67,7 +75,12 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
     };
   }, [menuOpen]);
 
+  const homePath = buildRoutePath(lang, null);
+  const altLang = lang === "ar" ? "he" : "ar";
+  const altPath = buildRoutePath(altLang, activeGuideId);
+
   const handleBrandClick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     setMenuOpen(false);
     if (activeGuideId) {
       e.preventDefault();
@@ -76,6 +89,7 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
   };
 
   const handleNavClick = (e, href) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     setMenuOpen(false);
     if (activeGuideId) {
       e.preventDefault();
@@ -83,7 +97,14 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
     }
   };
 
-  const waUrl = buildWhatsAppUrl();
+  const handleLangClick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setMenuOpen(false);
+    onSwitchLanguage(altLang);
+  };
+
+  const waUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
 
   return (
     <header
@@ -92,23 +113,23 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
     >
       <div className="container header-inner">
         <a
-          href="#top"
+          href={activeGuideId ? homePath : "#top"}
           className="brand-mark"
           onClick={handleBrandClick}
-          aria-label={`${FIRM.name} - חזרה לראש העמוד`}
+          aria-label={`${firm.name} - ${ui.brandAriaSuffix}`}
         >
           <FirmLogo className="brand-logo-svg" />
           <span className="brand-copy">
-            <span className="brand-name">{FIRM.name}</span>
-            <span className="brand-sub">{FIRM.tagline}</span>
+            <span className="brand-name">{firm.name}</span>
+            <span className="brand-sub">{firm.tagline}</span>
           </span>
         </a>
 
-        <nav className="desktop-nav" aria-label="ניווט ראשי">
-          {NAV_LINKS.map((link) => (
+        <nav className="desktop-nav" aria-label={ui.navAria}>
+          {navLinks.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={activeGuideId ? `${homePath}${link.href}` : link.href}
               className="nav-link"
               onClick={(e) => handleNavClick(e, link.href)}
             >
@@ -119,12 +140,24 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
 
         <div className="header-actions">
           <a
-            href={FIRM.phoneHref}
+            href={altPath}
+            hrefLang={altLang === "ar" ? "ar-IL" : "he-IL"}
+            lang={altLang}
+            className="lang-switch-btn"
+            aria-label={ui.switchLangAria}
+            onClick={handleLangClick}
+          >
+            <Globe size={15} aria-hidden="true" />
+            <span>{ui.switchLangLabel}</span>
+          </a>
+
+          <a
+            href={firm.phoneHref}
             className="btn btn-primary header-btn header-phone-btn"
-            aria-label={`התקשרו למשרד ${FIRM.phoneDisplay}`}
+            aria-label={`${ui.callAriaPrefix} ${firm.phoneDisplay}`}
           >
             <Phone size={16} aria-hidden="true" />
-            <span className="ltr-num">{FIRM.phoneDisplay}</span>
+            <span className="ltr-num">{firm.phoneDisplay}</span>
           </a>
 
           <a
@@ -134,14 +167,14 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
             className="btn btn-whatsapp header-btn header-wa-btn"
           >
             <WhatsAppIcon size={17} />
-            <span>וואטסאפ מהיר</span>
+            <span>{ui.whatsappQuick}</span>
           </a>
 
           <button
             ref={menuBtnRef}
             type="button"
             className="mobile-menu-btn"
-            aria-label={menuOpen ? "סגירת תפריט" : "פתיחת תפריט"}
+            aria-label={menuOpen ? ui.closeMenu : ui.openMenu}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             onClick={() => setMenuOpen((prev) => !prev)}
@@ -167,13 +200,13 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
         className={`mobile-drawer${menuOpen ? " open" : ""}`}
         hidden={!menuOpen}
       >
-        <nav aria-label="תפריט נייד">
+        <nav aria-label={ui.mobileNavAria}>
           <ul className="mobile-nav-list">
-            {NAV_LINKS.map((link, idx) => (
+            {navLinks.map((link, idx) => (
               <li key={link.href}>
                 <a
                   ref={idx === 0 ? firstDrawerLinkRef : undefined}
-                  href={link.href}
+                  href={activeGuideId ? `${homePath}${link.href}` : link.href}
                   className="mobile-nav-link"
                   onClick={(e) => handleNavClick(e, link.href)}
                 >
@@ -184,12 +217,12 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
           </ul>
           <div className="mobile-drawer-actions">
             <a
-              href={FIRM.phoneHref}
+              href={firm.phoneHref}
               className="btn btn-primary"
               onClick={() => setMenuOpen(false)}
             >
               <Phone size={16} aria-hidden="true" />
-              <span>חייגו עכשיו</span>
+              <span>{ui.callNowShort}</span>
             </a>
             <a
               href={waUrl}
@@ -199,7 +232,7 @@ export function Header({ activeGuideId, onNavigateSection, onGoHome }) {
               onClick={() => setMenuOpen(false)}
             >
               <WhatsAppIcon size={16} />
-              <span>וואטסאפ</span>
+              <span>{ui.whatsappShort}</span>
             </a>
           </div>
         </nav>

@@ -325,8 +325,38 @@ ol {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.48rem;
   flex-shrink: 0;
+}
+
+.lang-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.72rem;
+  border-radius: var(--radius-default);
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-low);
+  color: var(--color-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-out),
+    border-color var(--duration-state) var(--ease-out),
+    color var(--duration-state) var(--ease-out);
+}
+
+.lang-switch-btn:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+html.a11y-high-contrast .lang-switch-btn {
+  border-color: var(--color-secondary);
 }
 
 .header-btn {
@@ -334,21 +364,35 @@ ol {
   font-size: 0.88rem;
 }
 
+html.a11y-large-text .header-inner {
+  gap: 0.65rem;
+  padding-inline: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+html.a11y-large-text .brand-name {
+  font-size: 1.04rem;
+}
+
 html.a11y-large-text .brand-sub {
   display: none;
 }
 
 html.a11y-large-text .desktop-nav {
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
 html.a11y-large-text .nav-link {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+}
+
+html.a11y-large-text .lang-switch-btn {
+  padding: 0.42rem 0.56rem;
+  font-size: 0.78rem;
 }
 
 html.a11y-large-text .header-btn {
-  padding: 0.45rem 0.68rem;
-  font-size: 0.82rem;
+  padding: 0.45rem 0.62rem;
+  font-size: 0.8rem;
 }
 
 .mobile-menu-btn {
@@ -399,7 +443,7 @@ html.a11y-large-text .header-btn {
   gap: 0.75rem;
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1340px) {
   .desktop-nav {
     display: none;
   }
@@ -426,7 +470,11 @@ html.a11y-large-text .header-btn {
     font-size: 0.72rem;
   }
   .brand-name {
-    font-size: 1.12rem;
+    font-size: 1.06rem;
+  }
+  .lang-switch-btn {
+    padding: 0.46rem 0.6rem;
+    font-size: 0.8rem;
   }
   .header-btn {
     padding: 0.55rem 0.8rem;
@@ -434,13 +482,19 @@ html.a11y-large-text .header-btn {
   }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 620px) {
   .header-phone-btn {
     display: none;
   }
 }
 
 @media (max-width: 440px) {
+  .header-inner {
+    gap: 0.6rem;
+  }
+  html.a11y-large-text .brand-name {
+    font-size: 0.94rem;
+  }
   .mobile-drawer-actions {
     grid-template-columns: 1fr;
   }
@@ -1796,6 +1850,23 @@ html.a11y-high-contrast .practice-trigger {
 
 .faq-panel p {
   max-width: 60ch;
+}
+
+html[lang="ar"] .hero-description,
+html[lang="ar"] .section-sub-lead,
+html[lang="ar"] .about-p,
+html[lang="ar"] .about-p-emphasis,
+html[lang="ar"] .process-lead,
+html[lang="ar"] .faq-panel p,
+html[lang="ar"] .contact-form-sub,
+html[lang="ar"] .guide-lead,
+html[lang="ar"] .guide-deadline-box,
+html[lang="ar"] .guide-cta-copy {
+  max-width: 500px;
+}
+
+html[lang="ar"] .about-secondary-note {
+  max-width: 410px;
 }
 
 @media (max-width: 600px) {

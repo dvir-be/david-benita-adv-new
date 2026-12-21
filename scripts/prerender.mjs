@@ -1,0 +1,388 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+const buildDir = path.join(rootDir, "build");
+const ssrDir = path.join(rootDir, ".ssr-tmp");
+
+function escapeAttr(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeText(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function safeJsonLd(obj) {
+  return JSON.stringify(obj, null, 2).replace(/</g, "\\u003c");
+}
+
+function buildSeoHeadTags(seo) {
+  return [
+    `<title>${escapeText(seo.title)}</title>`,
+    `<meta name="description" content="${escapeAttr(seo.description)}" />`,
+    `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
+    `<link rel="canonical" href="${escapeAttr(seo.canonicalUrl)}" />`,
+    `<link rel="alternate" hreflang="he-IL" href="${escapeAttr(seo.heUrl)}" />`,
+    `<link rel="alternate" hreflang="ar-IL" href="${escapeAttr(seo.arUrl)}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${escapeAttr(seo.heUrl)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:locale" content="${escapeAttr(seo.ogLocale)}" />`,
+    `<meta property="og:locale:alternate" content="${escapeAttr(seo.ogLocaleAlternate)}" />`,
+    `<meta property="og:site_name" content="${escapeAttr(seo.siteName)}" />`,
+    `<meta property="og:title" content="${escapeAttr(seo.title)}" />`,
+    `<meta property="og:description" content="${escapeAttr(seo.description)}" />`,
+    `<meta property="og:url" content="${escapeAttr(seo.canonicalUrl)}" />`,
+    `<meta property="og:image" content="${escapeAttr(seo.ogImage)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${escapeAttr(seo.ogImageAlt)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeAttr(seo.title)}" />`,
+    `<meta name="twitter:description" content="${escapeAttr(seo.description)}" />`,
+    `<meta name="twitter:image" content="${escapeAttr(seo.ogImage)}" />`,
+    `<script type="application/ld+json">\n${safeJsonLd(seo.jsonLd)}\n</script>`,
+  ].join("\n    ");
+}
+
+function buildRobotsTxt(siteOrigin) {
+  return [
+    "# Robots policy for Adv. David Benita Law Firm (Jerusalem)",
+    "# Search engines and AI answer engines are welcome to index all public legal pages.",
+    "User-agent: *",
+    "Allow: /",
+    "",
+    "User-agent: Googlebot",
+    "Allow: /",
+    "",
+    "User-agent: Bingbot",
+    "Allow: /",
+    "",
+    "User-agent: OAI-SearchBot",
+    "Allow: /",
+    "",
+    "User-agent: GPTBot",
+    "Allow: /",
+    "",
+    "User-agent: ChatGPT-User",
+    "Allow: /",
+    "",
+    "User-agent: PerplexityBot",
+    "Allow: /",
+    "",
+    "User-agent: ClaudeBot",
+    "Allow: /",
+    "",
+    "User-agent: Applebot",
+    "Allow: /",
+    "",
+    `Sitemap: ${siteOrigin}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
+
+function buildSitemapXml(siteOrigin, routes, departmentSlugs, buildDate) {
+  const urlsXml = routes
+    .map((entry) => {
+      const loc = `${siteOrigin}${entry.path}`;
+      const heHref = `${siteOrigin}${entry.guideId ? `/${entry.guideId}/` : "/"}`;
+      const arHref = `${siteOrigin}${entry.guideId ? `/ar/${entry.guideId}/` : "/ar/"}`;
+      const priority = !entry.guideId
+        ? "1.0"
+        : departmentSlugs.has(entry.guideId)
+          ? "0.95"
+          : "0.80";
+
+      return [
+        "  <url>",
+        `    <loc>${escapeText(loc)}</loc>`,
+        `    <lastmod>${buildDate}</lastmod>`,
+        "    <changefreq>weekly</changefreq>",
+        `    <priority>${priority}</priority>`,
+        `    <xhtml:link rel="alternate" hreflang="he-IL" href="${escapeAttr(heHref)}" />`,
+        `    <xhtml:link rel="alternate" hreflang="ar-IL" href="${escapeAttr(arHref)}" />`,
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeAttr(heHref)}" />`,
+        "  </url>",
+      ].join("\n");
+    })
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    urlsXml,
+    "</urlset>",
+    "",
+  ].join("\n");
+}
+
+function buildLlmsTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
+  const heCore = heBundle.departmentAreas
+    .map(
+      (area) =>
+        `- [${area.title}](${siteOrigin}${buildRoutePath("he", area.id)}): ${area.summary}`
+    )
+    .join("\n");
+
+  const arCore = arBundle.departmentAreas
+    .map(
+      (area) =>
+        `- [${area.title}](${siteOrigin}${buildRoutePath("ar", area.id)}): ${area.summary}`
+    )
+    .join("\n");
+
+  const heSecondary = heBundle.tortInsuranceAreas
+    .map(
+      (area) =>
+        `- [${area.title}](${siteOrigin}${buildRoutePath("he", area.id)}): ${area.summary}`
+    )
+    .join("\n");
+
+  const arSecondary = arBundle.tortInsuranceAreas
+    .map(
+      (area) =>
+        `- [${area.title}](${siteOrigin}${buildRoutePath("ar", area.id)}): ${area.summary}`
+    )
+    .join("\n");
+
+  return [
+    "# David Benita - Law Office (דוד בניטה - משרד עורכי דין | دافيد بنيتا - مكتب محاماة)",
+    "",
+    "> Jerusalem law firm (HaRav Kook 8, Jerusalem, Israel) providing legal counsel and representation in Hebrew and Arabic. Primary focus: Contractors Registration, Ministry of Interior & Status Regularization for East Jerusalem residents, and Enduring Power of Attorney. Additional representation: civil tort, road accidents, work accidents (civil/employer liability), bodily injury, and private insurance claims (excluding National Insurance / Bituach Leumi).",
+    "",
+    "## Office Details",
+    `- Attorney: Adv. David Benita (${heBundle.firm.name} / ${arBundle.firm.name})`,
+    `- Address: ${heBundle.firm.address} / ${arBundle.firm.address}`,
+    `- Phone / WhatsApp: ${heBundle.firm.phoneDisplay} (${heBundle.firm.whatsappShortUrl})`,
+    `- Email: ${heBundle.firm.email}`,
+    `- Languages: Hebrew (${siteOrigin}/), Arabic (${siteOrigin}/ar/)`,
+    `- Full machine-readable reference: ${siteOrigin}/llms-full.txt`,
+    "",
+    "## Core Departments (Hebrew)",
+    heCore,
+    "",
+    "## Core Departments (Arabic - الأقسام الأساسية)",
+    arCore,
+    "",
+    "## Secondary Practice Areas - Tort, Accidents & Insurance (Hebrew)",
+    heSecondary,
+    "",
+    "## Secondary Practice Areas - Tort, Accidents & Insurance (Arabic)",
+    arSecondary,
+    "",
+  ].join("\n");
+}
+
+function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
+  const sections = [
+    "# David Benita - Law Office (Full Knowledge Reference for AI Engines)",
+    "",
+    `Canonical Home (Hebrew): ${siteOrigin}/`,
+    `Canonical Home (Arabic): ${siteOrigin}/ar/`,
+    `Office Address: ${heBundle.firm.address} | ${arBundle.firm.address}`,
+    `Phone: ${heBundle.firm.phoneDisplay} | WhatsApp: ${heBundle.firm.whatsappShortUrl} | Email: ${heBundle.firm.email}`,
+    "",
+    "Note: This law firm does NOT handle National Insurance (Bituach Leumi / التأمين الوطني) claims.",
+    "",
+  ];
+
+  const appendLocale = (label, bundle) => {
+    sections.push(`## ${label}`);
+    sections.push("");
+    sections.push(`### ${bundle.firm.fullName}`);
+    sections.push(bundle.hero.promise);
+    sections.push(bundle.hero.description);
+    sections.push("");
+    sections.push(`### ${bundle.about.whyTitle}`);
+    for (const v of bundle.about.values) {
+      sections.push(`- ${v.label}`);
+    }
+    sections.push("");
+
+    for (const area of bundle.practiceAreas) {
+      const guide = bundle.guides[area.id];
+      const url = `${siteOrigin}${buildRoutePath(bundle.lang, area.id)}`;
+      sections.push(`### ${guide.title} (${url})`);
+      sections.push(`Subtitle: ${guide.subtitle}`);
+      for (const p of guide.introParagraphs) {
+        sections.push(p);
+      }
+      if (guide.services) {
+        sections.push("");
+        sections.push(`Services (${guide.services.length}):`);
+        for (const s of guide.services) {
+          sections.push(`- **${s.title}**: ${s.text}`);
+        }
+      }
+      if (guide.rights) {
+        sections.push("");
+        sections.push("Key Rights:");
+        for (const r of guide.rights) {
+          sections.push(`- ${r}`);
+        }
+      }
+      sections.push("");
+    }
+
+    sections.push(`### ${bundle.ui.faqHeading}`);
+    for (const f of bundle.faqItems) {
+      sections.push(`- Q: ${f.question}`);
+      sections.push(`  A: ${f.answer}`);
+    }
+    sections.push("");
+  };
+
+  appendLocale("Hebrew Content (עברית)", heBundle);
+  appendLocale("Arabic Content (العربية)", arBundle);
+
+  return sections.join("\n");
+}
+
+function buildNotFoundHtml(siteOrigin) {
+  return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <title>העמוד לא נמצא | דוד בניטה - משרד עורכי דין</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6f9;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:24px}
+      main{max-width:520px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:32px;text-align:center;box-shadow:0 12px 32px rgba(15,23,42,.08)}
+      h1{margin:0 0 10px;font-size:26px}
+      p{margin:0 0 18px;color:#475569;line-height:1.6}
+      .links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+      a{display:inline-block;padding:11px 20px;border-radius:8px;font-weight:700;text-decoration:none}
+      .he{background:#1d4ed8;color:#fff}
+      .ar{background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>העמוד שחיפשתם לא נמצא</h1>
+      <p>الصفحة التي تبحثون عنها غير موجودة. ניתן לחזור לעמוד הראשי בעברית או בערבית.</p>
+      <div class="links">
+        <a class="he" href="${escapeAttr(siteOrigin)}/">עמוד הבית (עברית)</a>
+        <a class="ar" href="${escapeAttr(siteOrigin)}/ar/" lang="ar">الصفحة الرئيسية (العربية)</a>
+      </div>
+    </main>
+  </body>
+</html>
+`;
+}
+
+async function main() {
+  const templatePath = path.join(buildDir, "index.html");
+  if (!fs.existsSync(templatePath)) {
+    throw new Error("Missing build/index.html. Run `vite build` first.");
+  }
+  const templateHtml = fs.readFileSync(templatePath, "utf8");
+  if (
+    !templateHtml.includes("<!--SEO_HEAD_START-->") ||
+    !templateHtml.includes("<!--SEO_HEAD_END-->") ||
+    !templateHtml.includes('<div id="root">')
+  ) {
+    throw new Error("build/index.html is missing required prerender markers.");
+  }
+
+  const ssrEntryFile = fs
+    .readdirSync(ssrDir)
+    .find((f) => f.startsWith("entry-server.") && (f.endsWith(".js") || f.endsWith(".mjs")));
+  if (!ssrEntryFile) {
+    throw new Error("Missing SSR bundle in .ssr-tmp/");
+  }
+
+  const ssrModule = await import(
+    pathToFileURL(path.join(ssrDir, ssrEntryFile)).href
+  );
+  const {
+    DEPARTMENT_SLUGS,
+    SITE_ORIGIN,
+    buildRoutePath,
+    getAllRouteEntries,
+    getLocaleBundle,
+    getRouteSeoMeta,
+    renderRouteHtml,
+  } = ssrModule;
+
+  const routes = getAllRouteEntries();
+  const buildDate = new Date().toISOString().slice(0, 10);
+
+  for (const entry of routes) {
+    const appHtml = renderRouteHtml(entry.path);
+    const seo = getRouteSeoMeta(entry.lang, entry.guideId, SITE_ORIGIN);
+    const headTags = buildSeoHeadTags(seo);
+
+    let pageHtml = templateHtml
+      .replace(
+        /<html\s+lang="[^"]*"\s+dir="[^"]*"\s*>/i,
+        () => `<html lang="${seo.lang}" dir="${seo.dir}">`
+      )
+      .replace(
+        /<!--SEO_HEAD_START-->[\s\S]*?<!--SEO_HEAD_END-->/,
+        () => headTags
+      )
+      .replace(
+        /<div id="root">[\s\S]*?<\/div>/,
+        () => `<div id="root">${appHtml}</div>`
+      );
+
+    const relOut =
+      entry.path === "/"
+        ? "index.html"
+        : path.join(entry.path.replace(/^\/+|\/+$/g, ""), "index.html");
+    const targetFile = path.join(buildDir, relOut);
+    fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+    fs.writeFileSync(targetFile, pageHtml, "utf8");
+  }
+
+  const heBundle = getLocaleBundle("he");
+  const arBundle = getLocaleBundle("ar");
+
+  fs.writeFileSync(
+    path.join(buildDir, "robots.txt"),
+    buildRobotsTxt(SITE_ORIGIN),
+    "utf8"
+  );
+  fs.writeFileSync(
+    path.join(buildDir, "sitemap.xml"),
+    buildSitemapXml(SITE_ORIGIN, routes, DEPARTMENT_SLUGS, buildDate),
+    "utf8"
+  );
+  fs.writeFileSync(
+    path.join(buildDir, "llms.txt"),
+    buildLlmsTxt(SITE_ORIGIN, heBundle, arBundle, buildRoutePath),
+    "utf8"
+  );
+  fs.writeFileSync(
+    path.join(buildDir, "llms-full.txt"),
+    buildLlmsFullTxt(SITE_ORIGIN, heBundle, arBundle, buildRoutePath),
+    "utf8"
+  );
+  fs.writeFileSync(
+    path.join(buildDir, "404.html"),
+    buildNotFoundHtml(SITE_ORIGIN),
+    "utf8"
+  );
+
+  fs.rmSync(ssrDir, { recursive: true, force: true });
+
+  console.log(
+    `Prerendered ${routes.length} bilingual HTML pages + robots.txt, sitemap.xml, llms.txt, llms-full.txt (origin: ${SITE_ORIGIN}).`
+  );
+}
+
+main().catch((err) => {
+  console.error("Prerender failed:", err);
+  process.exit(1);
+});

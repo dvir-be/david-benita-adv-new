@@ -1,17 +1,20 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { MapPin, Phone, ShieldCheck } from "lucide-react";
-import { FIRM, HERO, buildWhatsAppUrl } from "../data/siteData";
+import { buildWhatsAppUrl } from "../data/siteData";
+import { useLocale } from "../context/LocaleContext";
 import { HERO_ENTRANCE } from "../lib/motion";
 import { WhatsAppIcon } from "./Icons";
 import { CaseWizard } from "./CaseWizard";
 
 export function Hero({
+  isSsr = false,
   selectedCaseType,
   onSelectCaseType,
   onProceedToEmail,
 }) {
-  const directWaUrl = buildWhatsAppUrl();
+  const { firm, hero, ui } = useLocale();
+  const directWaUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
 
   return (
     <section className="hero-section" aria-labelledby="hero-title">
@@ -19,29 +22,29 @@ export function Hero({
         {/* Right Column (RTL Start): Headline & Primary CTAs */}
         <motion.div
           className="hero-copy"
-          initial={{ opacity: 0.92, y: 12 }}
+          initial={isSsr ? false : { opacity: 0.94, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={HERO_ENTRANCE}
         >
           <div className="hero-badge">
             <ShieldCheck size={17} aria-hidden="true" />
-            <span>{HERO.promise}</span>
+            <span>{hero.promise}</span>
           </div>
 
           <div>
-            <p className="hero-eyebrow">{HERO.eyebrow}</p>
+            <p className="hero-eyebrow">{hero.eyebrow}</p>
             <h1 id="hero-title" tabIndex={-1} className="hero-title">
-              {HERO.headline}
+              {hero.headline}
             </h1>
           </div>
 
-          <p className="hero-description">{HERO.description}</p>
+          <p className="hero-description">{hero.description}</p>
 
           <div className="hero-actions">
-            <a href={FIRM.phoneHref} className="btn btn-primary btn-lg">
+            <a href={firm.phoneHref} className="btn btn-primary btn-lg">
               <Phone size={18} aria-hidden="true" />
-              <span>חייגו עכשיו:</span>
-              <span className="ltr-num">{FIRM.phoneDisplay}</span>
+              <span>{ui.callNow}</span>
+              <span className="ltr-num">{firm.phoneDisplay}</span>
             </a>
 
             <a
@@ -51,7 +54,7 @@ export function Hero({
               className="btn btn-whatsapp btn-lg"
             >
               <WhatsAppIcon size={18} />
-              <span>פנייה מהירה בוואטסאפ</span>
+              <span>{ui.whatsappHero}</span>
             </a>
           </div>
         </motion.div>
@@ -59,7 +62,7 @@ export function Hero({
         {/* Center Column: Real Supreme Court Photograph */}
         <motion.figure
           className="hero-portrait-card"
-          initial={{ opacity: 0.92, scale: 0.985 }}
+          initial={isSsr ? false : { opacity: 0.94, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ ...HERO_ENTRANCE, delay: 0.06 }}
         >
@@ -71,7 +74,7 @@ export function Hero({
               />
               <img
                 src="/img/david-benita-court.jpg"
-                alt="עו״ד דוד בניטה בבית המשפט העליון בירושלים"
+                alt={hero.photoCaption}
                 width="1100"
                 height="938"
                 loading="eager"
@@ -81,14 +84,14 @@ export function Hero({
           </div>
           <figcaption className="hero-portrait-caption">
             <MapPin size={15} aria-hidden="true" />
-            <span>{HERO.photoCaption}</span>
+            <span>{hero.photoCaption}</span>
           </figcaption>
         </motion.figure>
 
         {/* Left Column (RTL End): Interactive 3-Step Eligibility Wizard */}
         <motion.div
           className="hero-wizard-wrap"
-          initial={{ opacity: 0.92, y: 12 }}
+          initial={isSsr ? false : { opacity: 0.94, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...HERO_ENTRANCE, delay: 0.12 }}
         >

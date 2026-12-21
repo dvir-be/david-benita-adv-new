@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Accessibility, Contrast, Phone, Type, X } from "lucide-react";
-import { FIRM, buildWhatsAppUrl } from "../data/siteData";
+import { buildWhatsAppUrl } from "../data/siteData";
+import { useLocale } from "../context/LocaleContext";
 import { WhatsAppIcon } from "./Icons";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 export function AccessibilityTools({ open, onOpen }) {
-  const waUrl = buildWhatsAppUrl();
+  const { firm, ui } = useLocale();
+  const waUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
 
   return (
     <>
@@ -15,10 +17,10 @@ export function AccessibilityTools({ open, onOpen }) {
         type="button"
         className="a11y-fab"
         onClick={onOpen}
-        aria-label="תפריט והצהרת נגישות"
+        aria-label={ui.a11yFabAria}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title="נגישות"
+        title={ui.a11yTitleShort}
       >
         <Accessibility size={22} aria-hidden="true" />
       </button>
@@ -27,11 +29,11 @@ export function AccessibilityTools({ open, onOpen }) {
       <div
         className="mobile-sticky-bar"
         role="region"
-        aria-label="יצירת קשר מהירה"
+        aria-label={ui.stickyBarAria}
       >
-        <a href={FIRM.phoneHref} className="sticky-call">
+        <a href={firm.phoneHref} className="sticky-call">
           <Phone size={18} aria-hidden="true" />
-          <span>חייגו עכשיו</span>
+          <span>{ui.callNowShort}</span>
         </a>
         <a
           href={waUrl}
@@ -40,7 +42,7 @@ export function AccessibilityTools({ open, onOpen }) {
           className="sticky-wa"
         >
           <WhatsAppIcon size={18} />
-          <span>וואטסאפ מהיר</span>
+          <span>{ui.whatsappQuick}</span>
         </a>
       </div>
     </>
@@ -48,6 +50,7 @@ export function AccessibilityTools({ open, onOpen }) {
 }
 
 export function AccessibilityModal({ open, onClose }) {
+  const { firm, ui } = useLocale();
   const [largeText, setLargeText] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
   const panelRef = useRef(null);
@@ -134,14 +137,14 @@ export function AccessibilityModal({ open, onClose }) {
       >
         <div className="modal-header">
           <h2 id="a11y-modal-title" className="modal-title">
-            נגישות והצהרת נגישות
+            {ui.a11yModalTitle}
           </h2>
           <button
             ref={closeBtnRef}
             type="button"
             className="modal-close"
             onClick={() => onCloseRef.current()}
-            aria-label="סגירת חלון נגישות"
+            aria-label={ui.a11yCloseAria}
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -155,7 +158,7 @@ export function AccessibilityModal({ open, onClose }) {
             onClick={() => setLargeText((v) => !v)}
           >
             <Type size={18} aria-hidden="true" />
-            <span>{largeText ? "טקסט רגיל" : "הגדלת טקסט"}</span>
+            <span>{largeText ? ui.a11yNormalText : ui.a11yLargeText}</span>
           </button>
 
           <button
@@ -165,29 +168,27 @@ export function AccessibilityModal({ open, onClose }) {
             onClick={() => setHighContrast((v) => !v)}
           >
             <Contrast size={18} aria-hidden="true" />
-            <span>{highContrast ? "ניגודיות רגילה" : "ניגודיות גבוהה"}</span>
+            <span>
+              {highContrast ? ui.a11yNormalContrast : ui.a11yHighContrast}
+            </span>
           </button>
         </div>
 
         <div className="a11y-statement">
           <p>
-            <strong>{FIRM.fullName}</strong> רואה חשיבות עליונה בהנגשת האתר
-            והשירותים המשפטיים לאנשים עם מוגבלות, על מנת לאפשר גלישה נוחה,
-            שוויונית ומכבדת לכלל הציבור.
+            <strong>{firm.fullName}</strong> {ui.a11yP1Suffix}
           </p>
+          <p>{ui.a11yP2}</p>
           <p>
-            האתר נבנה בהתאמה לעברית מימין לשמאל, תומך בניווט מקלדת מלא, כותרות
-            סמנטיות, טקסט חלופי לתמונות, ניגודיות צבעים גבוהה והגדלת גופנים.
-          </p>
-          <p>
-            נתקלתם בקושי נגישות באתר או זקוקים להתאמה בהגעה למשרד (
-            {FIRM.address})? נשמח לסייע באופן מיידי בטלפון{" "}
-            <a href={FIRM.phoneHref} className="ltr-num a11y-inline-link">
-              {FIRM.phoneDisplay}
+            {ui.a11yP3BeforeAddr}
+            {firm.address}
+            {ui.a11yP3BeforePhone}{" "}
+            <a href={firm.phoneHref} className="ltr-num a11y-inline-link">
+              {firm.phoneDisplay}
             </a>{" "}
-            או במייל{" "}
-            <a href={FIRM.emailHref} className="ltr-num a11y-inline-link">
-              {FIRM.email}
+            {ui.a11yP3BeforeEmail}{" "}
+            <a href={firm.emailHref} className="ltr-num a11y-inline-link">
+              {firm.email}
             </a>
             .
           </p>

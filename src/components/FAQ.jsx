@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { FAQ_ITEMS } from "../data/siteData";
+import { useLocale } from "../context/LocaleContext";
 import { ACCORDION_TRANSITION } from "../lib/motion";
 
 export function FAQ() {
+  const { faqItems, ui } = useLocale();
   const [openIndex, setOpenIndex] = useState(0);
 
   const toggleIndex = (idx) => {
@@ -18,11 +19,11 @@ export function FAQ() {
           id="faq-heading"
           className="section-heading section-heading-spaced"
         >
-          שאלות נפוצות
+          {ui.faqHeading}
         </h2>
 
         <div className="faq-list">
-          {FAQ_ITEMS.map((item, idx) => {
+          {faqItems.map((item, idx) => {
             const isOpen = openIndex === idx;
             const buttonId = `faq-trigger-${idx}`;
             const panelId = `faq-panel-${idx}`;

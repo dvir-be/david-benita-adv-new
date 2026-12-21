@@ -1,8 +1,10 @@
 import React from "react";
-import { ABOUT } from "../data/siteData";
+import { useLocale } from "../context/LocaleContext";
 import { ValueIcon } from "./Icons";
 
 export function About() {
+  const { about } = useLocale();
+
   return (
     <section
       id="about"
@@ -11,25 +13,25 @@ export function About() {
     >
       <div className="container about-grid">
         <div className="about-copy">
-          <span className="section-eyebrow">{ABOUT.eyebrow}</span>
+          <span className="section-eyebrow">{about.eyebrow}</span>
           <h2 id="about-heading" className="section-heading">
-            {ABOUT.title}
+            {about.title}
           </h2>
-          {ABOUT.paragraphs.map((paragraph, idx) => (
+          {about.paragraphs.map((paragraph, idx) => (
             <p key={idx} className="about-p">
               {paragraph}
             </p>
           ))}
-          <p className="about-p-emphasis">{ABOUT.closingParagraph}</p>
-          {ABOUT.secondaryNote && (
-            <p className="about-secondary-note">{ABOUT.secondaryNote}</p>
+          <p className="about-p-emphasis">{about.closingParagraph}</p>
+          {about.secondaryNote && (
+            <p className="about-secondary-note">{about.secondaryNote}</p>
           )}
         </div>
 
         <div className="about-values-wrap">
-          <h3 className="about-why-heading">{ABOUT.whyTitle}</h3>
-          <ul className="values-grid" aria-label={ABOUT.whyTitle}>
-            {ABOUT.values.map((item) => (
+          <h3 className="about-why-heading">{about.whyTitle}</h3>
+          <ul className="values-grid" aria-label={about.whyTitle}>
+            {about.values.map((item) => (
               <li key={item.label} className="value-card">
                 <ValueIcon name={item.icon} size={20} />
                 <span className="value-card-label">{item.label}</span>

@@ -40,8 +40,11 @@ export function truncateForUrl(rawText, maxEncodedLength = 1750) {
   return result.trimEnd() + suffix;
 }
 
-export function buildWhatsAppUrl(message) {
-  const raw = (message && message.trim()) || FIRM.whatsappDefaultText;
+export function buildWhatsAppUrl(
+  message,
+  fallbackText = FIRM.whatsappDefaultText
+) {
+  const raw = (message && message.trim()) || fallbackText;
   const text = truncateForUrl(raw, 1750);
   return `${FIRM.whatsappShortUrl}?text=${encodeURIComponent(text)}`;
 }

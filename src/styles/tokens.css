@@ -79,6 +79,12 @@
   --duration-enter: 220ms;
 }
 
+/* Arabic Typography Override */
+html[lang="ar"] {
+  --font-headline: "IBM Plex Sans Arabic", "Segoe UI", Arial, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Segoe UI", Arial, sans-serif;
+}
+
 /* Built-in Israeli Accessibility Controls */
 html.a11y-large-text {
   font-size: 114%;

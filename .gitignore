@@ -3,6 +3,7 @@ node_modules
 .vscode
 dist
 build
+.ssr-tmp
 .nuxt
 .nitro
 .cache
