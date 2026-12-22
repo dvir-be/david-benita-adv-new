@@ -35,7 +35,7 @@ function buildSeoHeadTags(seo) {
     `<link rel="alternate" hreflang="he-IL" href="${escapeAttr(seo.heUrl)}" />`,
     `<link rel="alternate" hreflang="ar-IL" href="${escapeAttr(seo.arUrl)}" />`,
     `<link rel="alternate" hreflang="x-default" href="${escapeAttr(seo.heUrl)}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${escapeAttr(seo.ogType || "website")}" />`,
     `<meta property="og:locale" content="${escapeAttr(seo.ogLocale)}" />`,
     `<meta property="og:locale:alternate" content="${escapeAttr(seo.ogLocaleAlternate)}" />`,
     `<meta property="og:site_name" content="${escapeAttr(seo.siteName)}" />`,
@@ -64,6 +64,9 @@ function buildRobotsTxt(siteOrigin) {
     "User-agent: Googlebot",
     "Allow: /",
     "",
+    "User-agent: Google-Extended",
+    "Allow: /",
+    "",
     "User-agent: Bingbot",
     "Allow: /",
     "",
@@ -82,6 +85,9 @@ function buildRobotsTxt(siteOrigin) {
     "User-agent: ClaudeBot",
     "Allow: /",
     "",
+    "User-agent: Claude-SearchBot",
+    "Allow: /",
+    "",
     "User-agent: Applebot",
     "Allow: /",
     "",
@@ -90,17 +96,34 @@ function buildRobotsTxt(siteOrigin) {
   ].join("\n");
 }
 
-function buildSitemapXml(siteOrigin, routes, departmentSlugs, buildDate) {
+function buildSitemapXml(
+  siteOrigin,
+  routes,
+  departmentSlugs,
+  buildRoutePath,
+  buildDate
+) {
   const urlsXml = routes
     .map((entry) => {
       const loc = `${siteOrigin}${entry.path}`;
-      const heHref = `${siteOrigin}${entry.guideId ? `/${entry.guideId}/` : "/"}`;
-      const arHref = `${siteOrigin}${entry.guideId ? `/ar/${entry.guideId}/` : "/ar/"}`;
-      const priority = !entry.guideId
-        ? "1.0"
-        : departmentSlugs.has(entry.guideId)
-          ? "0.95"
-          : "0.80";
+      const heHref = `${siteOrigin}${buildRoutePath(
+        "he",
+        entry.guideId,
+        entry.articleId
+      )}`;
+      const arHref = `${siteOrigin}${buildRoutePath(
+        "ar",
+        entry.guideId,
+        entry.articleId
+      )}`;
+      let priority = "0.80";
+      if (!entry.guideId && !entry.articleId) {
+        priority = "1.0";
+      } else if (entry.guideId && departmentSlugs.has(entry.guideId)) {
+        priority = "0.95";
+      } else if (entry.articleId) {
+        priority = "0.90";
+      }
 
       return [
         "  <url>",
@@ -126,38 +149,26 @@ function buildSitemapXml(siteOrigin, routes, departmentSlugs, buildDate) {
 }
 
 function buildLlmsTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
-  const heCore = heBundle.departmentAreas
-    .map(
-      (area) =>
-        `- [${area.title}](${siteOrigin}${buildRoutePath("he", area.id)}): ${area.summary}`
-    )
-    .join("\n");
+  const formatAreas = (areas, lang) =>
+    areas
+      .map(
+        (area) =>
+          `- [${area.title}](${siteOrigin}${buildRoutePath(lang, area.id, null)}): ${area.summary}`
+      )
+      .join("\n");
 
-  const arCore = arBundle.departmentAreas
-    .map(
-      (area) =>
-        `- [${area.title}](${siteOrigin}${buildRoutePath("ar", area.id)}): ${area.summary}`
-    )
-    .join("\n");
-
-  const heSecondary = heBundle.tortInsuranceAreas
-    .map(
-      (area) =>
-        `- [${area.title}](${siteOrigin}${buildRoutePath("he", area.id)}): ${area.summary}`
-    )
-    .join("\n");
-
-  const arSecondary = arBundle.tortInsuranceAreas
-    .map(
-      (area) =>
-        `- [${area.title}](${siteOrigin}${buildRoutePath("ar", area.id)}): ${area.summary}`
-    )
-    .join("\n");
+  const formatArticles = (articles, lang) =>
+    Object.values(articles)
+      .map(
+        (article) =>
+          `- [${article.title}](${siteOrigin}${buildRoutePath(lang, null, article.id)}): ${article.subtitle}`
+      )
+      .join("\n");
 
   return [
     "# David Benita - Law Office (דוד בניטה - משרד עורכי דין | دافيد بنيتا - مكتب محاماة)",
     "",
-    "> Jerusalem law firm (HaRav Kook 8, Jerusalem, Israel) providing legal counsel and representation in Hebrew and Arabic. Primary focus: Contractors Registration, Ministry of Interior & Status Regularization for East Jerusalem residents, and Enduring Power of Attorney. Additional representation: civil tort, road accidents, work accidents (civil/employer liability), bodily injury, and private insurance claims (excluding National Insurance / Bituach Leumi).",
+    "> Jerusalem law firm (HaRav Kook 8, Jerusalem, Israel) providing legal counsel and representation in Hebrew and Arabic. Primary focus: Contractors Registration (including Branch 131 & 100, classification upgrades, Star contractor status), Ministry of Interior & Status Regularization for East Jerusalem residents (family reunification, center of life, citizenship, appeals), and Enduring Power of Attorney. Additional representation: civil tort, road accidents, work accidents (civil/employer liability), bodily injury, and private insurance claims (excluding National Insurance / Bituach Leumi).",
     "",
     "## Office Details",
     `- Attorney: Adv. David Benita (${heBundle.firm.name} / ${arBundle.firm.name})`,
@@ -165,19 +176,26 @@ function buildLlmsTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
     `- Phone / WhatsApp: ${heBundle.firm.phoneDisplay} (${heBundle.firm.whatsappShortUrl})`,
     `- Email: ${heBundle.firm.email}`,
     `- Languages: Hebrew (${siteOrigin}/), Arabic (${siteOrigin}/ar/)`,
+    `- Sitemap: ${siteOrigin}/sitemap.xml`,
     `- Full machine-readable reference: ${siteOrigin}/llms-full.txt`,
     "",
     "## Core Departments (Hebrew)",
-    heCore,
+    formatAreas(heBundle.departmentAreas, "he"),
     "",
     "## Core Departments (Arabic - الأقسام الأساسية)",
-    arCore,
+    formatAreas(arBundle.departmentAreas, "ar"),
+    "",
+    "## Deep Legal Guides (Hebrew)",
+    formatArticles(heBundle.articles, "he"),
+    "",
+    "## Deep Legal Guides (Arabic - أدلة قانونية)",
+    formatArticles(arBundle.articles, "ar"),
     "",
     "## Secondary Practice Areas - Tort, Accidents & Insurance (Hebrew)",
-    heSecondary,
+    formatAreas(heBundle.tortInsuranceAreas, "he"),
     "",
     "## Secondary Practice Areas - Tort, Accidents & Insurance (Arabic)",
-    arSecondary,
+    formatAreas(arBundle.tortInsuranceAreas, "ar"),
     "",
   ].join("\n");
 }
@@ -210,9 +228,12 @@ function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
 
     for (const area of bundle.practiceAreas) {
       const guide = bundle.guides[area.id];
-      const url = `${siteOrigin}${buildRoutePath(bundle.lang, area.id)}`;
+      const url = `${siteOrigin}${buildRoutePath(bundle.lang, area.id, null)}`;
       sections.push(`### ${guide.title} (${url})`);
       sections.push(`Subtitle: ${guide.subtitle}`);
+      if (guide.geoAnswer) {
+        sections.push(`Quick Answer: ${guide.geoAnswer}`);
+      }
       for (const p of guide.introParagraphs) {
         sections.push(p);
       }
@@ -229,6 +250,31 @@ function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
         for (const r of guide.rights) {
           sections.push(`- ${r}`);
         }
+      }
+      if (guide.faqs) {
+        sections.push("");
+        sections.push("FAQs:");
+        for (const f of guide.faqs) {
+          sections.push(`- Q: ${f.question}`);
+          sections.push(`  A: ${f.answer}`);
+        }
+      }
+      sections.push("");
+    }
+
+    for (const article of Object.values(bundle.articles)) {
+      const url = `${siteOrigin}${buildRoutePath(bundle.lang, null, article.id)}`;
+      sections.push(`### Guide: ${article.title} (${url})`);
+      sections.push(`Quick Answer: ${article.quickAnswer}`);
+      for (const sec of article.sections) {
+        sections.push(`#### ${sec.heading}`);
+        for (const p of sec.paragraphs) {
+          sections.push(p);
+        }
+      }
+      for (const f of article.faqs || []) {
+        sections.push(`- Q: ${f.question}`);
+        sections.push(`  A: ${f.answer}`);
       }
       sections.push("");
     }
@@ -297,7 +343,11 @@ async function main() {
 
   const ssrEntryFile = fs
     .readdirSync(ssrDir)
-    .find((f) => f.startsWith("entry-server.") && (f.endsWith(".js") || f.endsWith(".mjs")));
+    .find(
+      (f) =>
+        f.startsWith("entry-server.") &&
+        (f.endsWith(".js") || f.endsWith(".mjs"))
+    );
   if (!ssrEntryFile) {
     throw new Error("Missing SSR bundle in .ssr-tmp/");
   }
@@ -307,6 +357,8 @@ async function main() {
   );
   const {
     DEPARTMENT_SLUGS,
+    INDEXNOW_KEY,
+    SITE_LAST_UPDATED,
     SITE_ORIGIN,
     buildRoutePath,
     getAllRouteEntries,
@@ -316,14 +368,19 @@ async function main() {
   } = ssrModule;
 
   const routes = getAllRouteEntries();
-  const buildDate = new Date().toISOString().slice(0, 10);
+  const buildDate = SITE_LAST_UPDATED || new Date().toISOString().slice(0, 10);
 
   for (const entry of routes) {
     const appHtml = renderRouteHtml(entry.path);
-    const seo = getRouteSeoMeta(entry.lang, entry.guideId, SITE_ORIGIN);
+    const seo = getRouteSeoMeta(
+      entry.lang,
+      entry.guideId,
+      entry.articleId,
+      SITE_ORIGIN
+    );
     const headTags = buildSeoHeadTags(seo);
 
-    let pageHtml = templateHtml
+    const pageHtml = templateHtml
       .replace(
         /<html\s+lang="[^"]*"\s+dir="[^"]*"\s*>/i,
         () => `<html lang="${seo.lang}" dir="${seo.dir}">`
@@ -356,7 +413,13 @@ async function main() {
   );
   fs.writeFileSync(
     path.join(buildDir, "sitemap.xml"),
-    buildSitemapXml(SITE_ORIGIN, routes, DEPARTMENT_SLUGS, buildDate),
+    buildSitemapXml(
+      SITE_ORIGIN,
+      routes,
+      DEPARTMENT_SLUGS,
+      buildRoutePath,
+      buildDate
+    ),
     "utf8"
   );
   fs.writeFileSync(
@@ -370,6 +433,11 @@ async function main() {
     "utf8"
   );
   fs.writeFileSync(
+    path.join(buildDir, `${INDEXNOW_KEY}.txt`),
+    `${INDEXNOW_KEY}\n`,
+    "utf8"
+  );
+  fs.writeFileSync(
     path.join(buildDir, "404.html"),
     buildNotFoundHtml(SITE_ORIGIN),
     "utf8"
@@ -378,7 +446,7 @@ async function main() {
   fs.rmSync(ssrDir, { recursive: true, force: true });
 
   console.log(
-    `Prerendered ${routes.length} bilingual HTML pages + robots.txt, sitemap.xml, llms.txt, llms-full.txt (origin: ${SITE_ORIGIN}).`
+    `Prerendered ${routes.length} bilingual HTML pages + 404.html, robots.txt, sitemap.xml, llms.txt, llms-full.txt, and IndexNow key (origin: ${SITE_ORIGIN}).`
   );
 }
 

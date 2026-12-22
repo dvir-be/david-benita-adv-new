@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Mail } from "lucide-react";
 import { buildWhatsAppUrl, isValidIsraeliPhone } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
 import { STEP_TRANSITION } from "../lib/motion";
+import { trackLeadEvent } from "../lib/analytics";
 import { PracticeIcon, WhatsAppIcon } from "./Icons";
 
 const WIZARD_VARIANTS = {
@@ -125,6 +126,11 @@ export function CaseWizard({
 
     const url = buildWhatsAppUrl(msg, firm.whatsappDefaultText);
     setLastWaUrl(url);
+    trackLeadEvent("whatsapp_click", {
+      source: "wizard",
+      caseType,
+      lang,
+    });
     window.open(url, "_blank", "noopener,noreferrer");
   };
 

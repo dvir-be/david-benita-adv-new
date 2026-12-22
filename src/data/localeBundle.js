@@ -37,6 +37,8 @@ import {
   AR_PRACTICE_GUIDES,
   AR_WIZARD_CONFIG_BY_AREA,
 } from "./practiceGuidesAr";
+import { ARTICLES_HE } from "./articlesHe";
+import { ARTICLES_AR } from "./articlesAr";
 
 export function getLocaleBundle(lang) {
   if (lang === "ar") {
@@ -56,6 +58,7 @@ export function getLocaleBundle(lang) {
       caseTypeGroups: AR_CASE_TYPE_GROUPS,
       caseTypeOptions: AR_CASE_TYPE_OPTIONS,
       guides: AR_PRACTICE_GUIDES,
+      articles: ARTICLES_AR,
       defaultGuideId: DEFAULT_GUIDE_ID,
       wizardConfigByArea: AR_WIZARD_CONFIG_BY_AREA,
       ui: AR_UI,
@@ -78,6 +81,7 @@ export function getLocaleBundle(lang) {
     caseTypeGroups: CASE_TYPE_GROUPS,
     caseTypeOptions: CASE_TYPE_OPTIONS,
     guides: PRACTICE_GUIDES,
+    articles: ARTICLES_HE,
     defaultGuideId: DEFAULT_GUIDE_ID,
     wizardConfigByArea: WIZARD_CONFIG_BY_AREA,
     ui: HE_UI,

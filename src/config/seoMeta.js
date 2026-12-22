@@ -1,4 +1,9 @@
-import { FIRM_GEO, SITE_ORIGIN, buildRoutePath } from "./routes";
+import {
+  FIRM_GEO,
+  SITE_LAST_UPDATED,
+  SITE_ORIGIN,
+  buildRoutePath,
+} from "./routes";
 import { getLocaleBundle } from "../data/localeBundle";
 
 function trimAtWordBoundary(text, maxLen = 158) {
@@ -10,16 +15,22 @@ function trimAtWordBoundary(text, maxLen = 158) {
   return `${cut.replace(/[.,،:;\-\s]+$/, "")}...`;
 }
 
-export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
+export function getRouteSeoMeta(
+  lang,
+  guideId = null,
+  articleId = null,
+  origin = SITE_ORIGIN
+) {
   const bundle = getLocaleBundle(lang);
   const cleanOrigin = origin.replace(/\/+$/, "");
   const isArabic = lang === "ar";
-  const path = buildRoutePath(lang, guideId);
+  const path = buildRoutePath(lang, guideId, articleId);
   const canonicalUrl = `${cleanOrigin}${path}`;
-  const heUrl = `${cleanOrigin}${buildRoutePath("he", guideId)}`;
-  const arUrl = `${cleanOrigin}${buildRoutePath("ar", guideId)}`;
+  const heUrl = `${cleanOrigin}${buildRoutePath("he", guideId, articleId)}`;
+  const arUrl = `${cleanOrigin}${buildRoutePath("ar", guideId, articleId)}`;
   const ogImage = `${cleanOrigin}/img/og-preview.jpg`;
   const logoUrl = `${cleanOrigin}/logo.svg`;
+  const inLanguage = isArabic ? "ar-IL" : "he-IL";
 
   const baseOrganization = {
     "@type": "LegalService",
@@ -28,7 +39,7 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
     alternateName: isArabic
       ? "דוד בניטה - משרד עורכי דין"
       : "دافيد بنيتا - مكتب محاماة",
-    url: `${cleanOrigin}${buildRoutePath(lang, null)}`,
+    url: `${cleanOrigin}${buildRoutePath(lang, null, null)}`,
     logo: logoUrl,
     image: ogImage,
     telephone: "+972-50-624-7777",
@@ -70,6 +81,99 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
     },
   };
 
+  const buildFaqNode = (faqs) => ({
+    "@type": "FAQPage",
+    "@id": `${canonicalUrl}#faq`,
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  });
+
+  // 1. Deep-Dive Guide Article Route (/guides/<slug>/ or /ar/guides/<slug>/)
+  if (articleId) {
+    const article =
+      bundle.articles[articleId] || Object.values(bundle.articles)[0];
+    const parentGuide = bundle.guides[article.parentGuideId];
+    const title = `${article.title} | ${bundle.firm.fullName}`;
+    const description = trimAtWordBoundary(article.metaDescription, 158);
+
+    const articleNode = {
+      "@type": "Article",
+      "@id": `${canonicalUrl}#article`,
+      headline: article.title,
+      description,
+      inLanguage,
+      datePublished: SITE_LAST_UPDATED,
+      dateModified: SITE_LAST_UPDATED,
+      image: ogImage,
+      author: { "@id": `${cleanOrigin}/#attorney` },
+      publisher: { "@id": `${cleanOrigin}/#legal-service` },
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": canonicalUrl,
+      },
+    };
+
+    const breadcrumbNode = {
+      "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: isArabic ? "الرئيسية" : "עמוד הבית",
+          item: `${cleanOrigin}${buildRoutePath(lang, null, null)}`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: parentGuide ? parentGuide.title : article.caseType,
+          item: `${cleanOrigin}${buildRoutePath(
+            lang,
+            article.parentGuideId,
+            null
+          )}`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: article.title,
+          item: canonicalUrl,
+        },
+      ],
+    };
+
+    const graph = [baseOrganization, articleNode, breadcrumbNode];
+    if (article.faqs && article.faqs.length > 0) {
+      graph.push(buildFaqNode(article.faqs));
+    }
+
+    return {
+      lang,
+      dir: "rtl",
+      ogType: "article",
+      ogLocale: isArabic ? "ar_IL" : "he_IL",
+      ogLocaleAlternate: isArabic ? "he_IL" : "ar_IL",
+      title,
+      description,
+      canonicalUrl,
+      heUrl,
+      arUrl,
+      ogImage,
+      ogImageAlt: isArabic
+        ? "المحامي دافيد بنيتا في المحكمة العليا بالقدس"
+        : "עו״ד דוד בניטה בבית המשפט העליון בירושלים",
+      siteName: bundle.firm.fullName,
+      jsonLd: { "@context": "https://schema.org", "@graph": graph },
+    };
+  }
+
+  // 2. Home Route (/ or /ar/)
   if (!guideId) {
     const title = isArabic
       ? "دافيد بنيتا - مكتب محاماة | تسجيل المقاولين، وزارة الداخلية القدس الشرقية، التوكيل المستمر والأضرار"
@@ -87,7 +191,7 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
           "@type": "Service",
           name: area.title,
           description: area.summary,
-          url: `${cleanOrigin}${buildRoutePath(lang, area.id)}`,
+          url: `${cleanOrigin}${buildRoutePath(lang, area.id, null)}`,
         },
       })),
     };
@@ -108,23 +212,23 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
           inLanguage: ["he-IL", "ar-IL"],
         },
         {
-          "@type": "FAQPage",
-          "@id": `${canonicalUrl}#faq`,
-          mainEntity: bundle.faqItems.map((item) => ({
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: item.answer,
-            },
-          })),
+          "@type": "WebPage",
+          "@id": `${canonicalUrl}#webpage`,
+          url: canonicalUrl,
+          name: title,
+          inLanguage,
+          datePublished: SITE_LAST_UPDATED,
+          dateModified: SITE_LAST_UPDATED,
+          isPartOf: { "@id": `${cleanOrigin}/#website` },
         },
+        buildFaqNode(bundle.faqItems),
       ],
     };
 
     return {
       lang,
       dir: "rtl",
+      ogType: "website",
       ogLocale: isArabic ? "ar_IL" : "he_IL",
       ogLocaleAlternate: isArabic ? "he_IL" : "ar_IL",
       title,
@@ -141,6 +245,7 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
     };
   }
 
+  // 3. Department / Practice Area Route (/<slug>/ or /ar/<slug>/)
   const guide = bundle.guides[guideId] || bundle.guides[bundle.defaultGuideId];
   const title = `${guide.title} | ${bundle.firm.fullName}`;
   const footerTag = `${bundle.firm.address}. ${bundle.firm.phoneDisplay}.`;
@@ -148,8 +253,10 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
   const withFooter = `${guide.subtitle}. ${footerTag}`;
   const description =
     withFooter.length <= 158
-      ? trimAtWordBoundary(`${guide.subtitle}. ${guide.introParagraphs[0]}`, 158 - footerTag.length - 1) +
-        ` ${footerTag}`
+      ? trimAtWordBoundary(
+          `${guide.subtitle}. ${guide.introParagraphs[0]}`,
+          158 - footerTag.length - 1
+        ) + ` ${footerTag}`
       : trimAtWordBoundary(leadCandidate, 158);
 
   const serviceNode = {
@@ -157,7 +264,7 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
     "@id": `${canonicalUrl}#service`,
     name: guide.title,
     serviceType: guide.title,
-    description: guide.introParagraphs.join(" "),
+    description: guide.geoAnswer || guide.introParagraphs.join(" "),
     provider: { "@id": `${cleanOrigin}/#legal-service` },
     areaServed: [
       {
@@ -195,7 +302,7 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
         "@type": "ListItem",
         position: 1,
         name: isArabic ? "الرئيسية" : "עמוד הבית",
-        item: `${cleanOrigin}${buildRoutePath(lang, null)}`,
+        item: `${cleanOrigin}${buildRoutePath(lang, null, null)}`,
       },
       {
         "@type": "ListItem",
@@ -206,14 +313,25 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
     ],
   };
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [baseOrganization, serviceNode, breadcrumbNode],
+  const webPageNode = {
+    "@type": "WebPage",
+    "@id": `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name: title,
+    inLanguage,
+    datePublished: SITE_LAST_UPDATED,
+    dateModified: SITE_LAST_UPDATED,
   };
+
+  const graph = [baseOrganization, serviceNode, breadcrumbNode, webPageNode];
+  if (guide.faqs && guide.faqs.length > 0) {
+    graph.push(buildFaqNode(guide.faqs));
+  }
 
   return {
     lang,
     dir: "rtl",
+    ogType: "website",
     ogLocale: isArabic ? "ar_IL" : "he_IL",
     ogLocaleAlternate: isArabic ? "he_IL" : "ar_IL",
     title,
@@ -226,6 +344,6 @@ export function getRouteSeoMeta(lang, guideId = null, origin = SITE_ORIGIN) {
       ? "المحامي دافيد بنيتا في المحكمة العليا بالقدس"
       : "עו״ד דוד בניטה בבית המשפט העליון בירושלים",
     siteName: bundle.firm.fullName,
-    jsonLd,
+    jsonLd: { "@context": "https://schema.org", "@graph": graph },
   };
 }

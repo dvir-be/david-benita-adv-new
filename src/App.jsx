@@ -9,6 +9,7 @@ import { getRouteSeoMeta } from "./config/seoMeta";
 import { getLocaleBundle } from "./data/localeBundle";
 import { LocaleProvider } from "./context/LocaleContext";
 import { VIEW_TRANSITION } from "./lib/motion";
+import { trackLeadEvent } from "./lib/analytics";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { PracticeAreas } from "./components/PracticeAreas";
@@ -19,6 +20,7 @@ import { FAQ } from "./components/FAQ";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
 import { PracticeGuideView } from "./components/PracticeGuideView";
+import { ArticleGuideView } from "./components/ArticleGuideView";
 import {
   AccessibilityModal,
   AccessibilityTools,
@@ -36,7 +38,7 @@ function getInitialRoute(initialPath) {
   if (typeof window !== "undefined") {
     return parseLocationRoute(window.location.pathname, window.location.hash);
   }
-  return { lang: "he", guideId: null, isLegacyHash: false };
+  return { lang: "he", guideId: null, articleId: null, isLegacyHash: false };
 }
 
 export default function App({ initialPath = null, isSsr = false }) {
@@ -45,6 +47,9 @@ export default function App({ initialPath = null, isSsr = false }) {
 
   const [lang, setLang] = useState(initialRoute.lang);
   const [activeGuideId, setActiveGuideId] = useState(initialRoute.guideId);
+  const [activeArticleId, setActiveArticleId] = useState(
+    initialRoute.articleId
+  );
   const [selectedCaseType, setSelectedCaseType] = useState(
     initialBundle.caseTypeOptions[0]
   );
@@ -57,6 +62,7 @@ export default function App({ initialPath = null, isSsr = false }) {
   const langRef = useRef(lang);
   langRef.current = lang;
   const bundle = getLocaleBundle(lang);
+  const isInnerView = Boolean(activeGuideId || activeArticleId);
 
   const openAccessibility = useCallback((e) => {
     a11yOpenerRef.current = e?.currentTarget || document.activeElement;
@@ -72,7 +78,7 @@ export default function App({ initialPath = null, isSsr = false }) {
       window.location.hash
     );
     if (parsed.isLegacyHash && parsed.guideId) {
-      const cleanPath = buildRoutePath(parsed.lang, parsed.guideId);
+      const cleanPath = buildRoutePath(parsed.lang, parsed.guideId, null);
       window.history.replaceState(null, "", cleanPath);
       if (parsed.lang !== langRef.current) {
         const nextBundle = getLocaleBundle(parsed.lang);
@@ -80,6 +86,7 @@ export default function App({ initialPath = null, isSsr = false }) {
         setSelectedCaseType(nextBundle.caseTypeOptions[0]);
         setContactPrefill(null);
       }
+      setActiveArticleId(null);
       setActiveGuideId(parsed.guideId);
     }
   }, []);
@@ -87,7 +94,12 @@ export default function App({ initialPath = null, isSsr = false }) {
   // Keep <html lang>, <title>, meta, canonical, hreflang & OG synced
   useEffect(() => {
     const runtimeOrigin = getRuntimeSiteOrigin();
-    const seo = getRouteSeoMeta(lang, activeGuideId, runtimeOrigin);
+    const seo = getRouteSeoMeta(
+      lang,
+      activeGuideId,
+      activeArticleId,
+      runtimeOrigin
+    );
     document.documentElement.lang = seo.lang;
     document.documentElement.dir = seo.dir;
     document.title = seo.title;
@@ -102,6 +114,7 @@ export default function App({ initialPath = null, isSsr = false }) {
     setMeta('link[rel="alternate"][hreflang="he-IL"]', "href", seo.heUrl);
     setMeta('link[rel="alternate"][hreflang="ar-IL"]', "href", seo.arUrl);
     setMeta('link[rel="alternate"][hreflang="x-default"]', "href", seo.heUrl);
+    setMeta('meta[property="og:type"]', "content", seo.ogType || "website");
     setMeta('meta[property="og:url"]', "content", seo.canonicalUrl);
     setMeta('meta[property="og:locale"]', "content", seo.ogLocale);
     setMeta(
@@ -111,7 +124,7 @@ export default function App({ initialPath = null, isSsr = false }) {
     );
     setMeta('meta[property="og:title"]', "content", seo.title);
     setMeta('meta[property="og:description"]', "content", seo.description);
-  }, [lang, activeGuideId]);
+  }, [lang, activeGuideId, activeArticleId]);
 
   const flushPendingScroll = useCallback(() => {
     const target = pendingScrollRef.current;
@@ -163,15 +176,16 @@ export default function App({ initialPath = null, isSsr = false }) {
         setContactPrefill(null);
       }
       setActiveGuideId(parsed.guideId);
+      setActiveArticleId(parsed.articleId);
 
       if (parsed.isLegacyHash && parsed.guideId) {
-        const cleanPath = buildRoutePath(parsed.lang, parsed.guideId);
+        const cleanPath = buildRoutePath(parsed.lang, parsed.guideId, null);
         window.history.replaceState(null, "", cleanPath);
         pendingScrollRef.current = null;
         return;
       }
 
-      if (!parsed.guideId) {
+      if (!parsed.guideId && !parsed.articleId) {
         const sectionId = parseSectionFromHash(window.location.hash);
         pendingScrollRef.current = sectionId
           ? { sectionId, focusInputId: null }
@@ -191,10 +205,10 @@ export default function App({ initialPath = null, isSsr = false }) {
   }, [flushPendingScroll]);
 
   useEffect(() => {
-    if (!activeGuideId) {
+    if (!isInnerView) {
       flushPendingScroll();
     }
-  }, [activeGuideId, flushPendingScroll]);
+  }, [isInnerView, flushPendingScroll]);
 
   useEffect(() => {
     const el = pageContainerRef.current;
@@ -217,8 +231,9 @@ export default function App({ initialPath = null, isSsr = false }) {
       const normalized = String(guideId || "").toLowerCase();
       if (!bundle.guides[normalized]) return;
       pendingScrollRef.current = null;
+      setActiveArticleId(null);
       setActiveGuideId(normalized);
-      const targetPath = buildRoutePath(lang, normalized);
+      const targetPath = buildRoutePath(lang, normalized, null);
       if (window.location.pathname !== targetPath || window.location.hash) {
         window.history.pushState(null, "", targetPath);
       }
@@ -227,10 +242,27 @@ export default function App({ initialPath = null, isSsr = false }) {
     [bundle.guides, lang]
   );
 
+  const handleOpenArticle = useCallback(
+    (articleId) => {
+      const normalized = String(articleId || "").toLowerCase();
+      if (!bundle.articles[normalized]) return;
+      pendingScrollRef.current = null;
+      setActiveGuideId(null);
+      setActiveArticleId(normalized);
+      const targetPath = buildRoutePath(lang, null, normalized);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState(null, "", targetPath);
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    },
+    [bundle.articles, lang]
+  );
+
   const handleGoHome = useCallback(() => {
     pendingScrollRef.current = { scrollToTop: true, focusHero: true };
     setActiveGuideId(null);
-    const homePath = buildRoutePath(lang, null);
+    setActiveArticleId(null);
+    const homePath = buildRoutePath(lang, null, null);
     if (window.location.pathname !== homePath || window.location.hash) {
       window.history.pushState(null, "", homePath);
     }
@@ -241,7 +273,8 @@ export default function App({ initialPath = null, isSsr = false }) {
     (sectionId) => {
       pendingScrollRef.current = { sectionId, focusInputId: null };
       setActiveGuideId(null);
-      const targetUrl = `${buildRoutePath(lang, null)}#${sectionId}`;
+      setActiveArticleId(null);
+      const targetUrl = `${buildRoutePath(lang, null, null)}#${sectionId}`;
       if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
         window.history.pushState(null, "", targetUrl);
       }
@@ -266,12 +299,20 @@ export default function App({ initialPath = null, isSsr = false }) {
         mappedArea ? mappedArea.title : nextBundle.caseTypeOptions[0]
       );
       setContactPrefill(null);
+      trackLeadEvent("language_switch", { from: lang, to: nextLang });
 
-      const targetPath = buildRoutePath(nextLang, activeGuideId);
-      const hashKeep = !activeGuideId ? window.location.hash : "";
+      const targetPath = buildRoutePath(nextLang, activeGuideId, activeArticleId);
+      const hashKeep = !isInnerView ? window.location.hash : "";
       window.history.pushState(null, "", `${targetPath}${hashKeep}`);
     },
-    [activeGuideId, bundle.practiceAreas, lang, selectedCaseType]
+    [
+      activeArticleId,
+      activeGuideId,
+      bundle.practiceAreas,
+      isInnerView,
+      lang,
+      selectedCaseType,
+    ]
   );
 
   const handleProceedToEmail = useCallback(
@@ -285,7 +326,8 @@ export default function App({ initialPath = null, isSsr = false }) {
         focusInputId: "f-name",
       };
       setActiveGuideId(null);
-      const targetUrl = `${buildRoutePath(lang, null)}#contact`;
+      setActiveArticleId(null);
+      const targetUrl = `${buildRoutePath(lang, null, null)}#contact`;
       if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
         window.history.pushState(null, "", targetUrl);
       }
@@ -320,6 +362,7 @@ export default function App({ initialPath = null, isSsr = false }) {
 
             <Header
               activeGuideId={activeGuideId}
+              activeArticleId={activeArticleId}
               onNavigateSection={handleNavigateSection}
               onGoHome={handleGoHome}
               onSwitchLanguage={handleSwitchLanguage}
@@ -331,12 +374,23 @@ export default function App({ initialPath = null, isSsr = false }) {
                 initial={false}
                 onExitComplete={flushPendingScroll}
               >
-                {activeGuideId ? (
+                {activeArticleId ? (
+                  <ArticleGuideView
+                    key={`article-${lang}-${activeArticleId}`}
+                    articleId={activeArticleId}
+                    isSsr={isSsr}
+                    onSelectGuide={handleOpenGuide}
+                    onSelectArticle={handleOpenArticle}
+                    onBackHome={handleGoHome}
+                    onConsultWithSummary={handleProceedToEmail}
+                  />
+                ) : activeGuideId ? (
                   <PracticeGuideView
                     key={`guide-${lang}-${activeGuideId}`}
                     guideId={activeGuideId}
                     isSsr={isSsr}
                     onSelectGuide={handleOpenGuide}
+                    onSelectArticle={handleOpenArticle}
                     onBackHome={handleGoHome}
                     onConsultWithSummary={handleProceedToEmail}
                   />
@@ -361,7 +415,7 @@ export default function App({ initialPath = null, isSsr = false }) {
                     <About />
                     <Process />
                     <Testimonials />
-                    <FAQ />
+                    <FAQ onOpenArticle={handleOpenArticle} />
                     <Contact
                       selectedCaseType={selectedCaseType}
                       onSelectCaseType={setSelectedCaseType}
@@ -374,7 +428,7 @@ export default function App({ initialPath = null, isSsr = false }) {
             </main>
 
             <Footer
-              activeGuideId={activeGuideId}
+              activeGuideId={isInnerView ? "inner" : null}
               onNavigateSection={handleNavigateSection}
               a11yOpen={a11yOpen}
               onOpenAccessibility={openAccessibility}

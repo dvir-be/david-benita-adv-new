@@ -1,0 +1,24 @@
+name: Auto-Index Live Site (IndexNow + Search Engines)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  auto-index:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Wait for Vercel deploy and submit all live URLs to IndexNow
+        run: node scripts/notify-indexnow.mjs --wait

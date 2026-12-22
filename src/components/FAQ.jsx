@@ -1,15 +1,23 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronDown } from "lucide-react";
+import { buildRoutePath } from "../config/routes";
 import { useLocale } from "../context/LocaleContext";
 import { ACCORDION_TRANSITION } from "../lib/motion";
 
-export function FAQ() {
-  const { faqItems, ui } = useLocale();
+export function FAQ({ onOpenArticle }) {
+  const { lang, faqItems, articles, ui } = useLocale();
   const [openIndex, setOpenIndex] = useState(0);
+  const articleList = Object.values(articles);
 
   const toggleIndex = (idx) => {
     setOpenIndex((current) => (current === idx ? -1 : idx));
+  };
+
+  const handleArticleClick = (e, articleId) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onOpenArticle?.(articleId);
   };
 
   return (
@@ -70,6 +78,33 @@ export function FAQ() {
               </div>
             );
           })}
+        </div>
+
+        {/* Focused Answer-First Guides Strip (Links all 3 deep guides from Home) */}
+        <div className="guides-strip" aria-labelledby="guides-strip-heading">
+          <div className="guides-strip-head">
+            <BookOpen size={18} aria-hidden="true" />
+            <h3 id="guides-strip-heading" className="guides-strip-title">
+              {ui.guidesStripHeading}
+            </h3>
+          </div>
+          <div className="guides-strip-grid">
+            {articleList.map((article) => (
+              <a
+                key={article.id}
+                href={buildRoutePath(lang, null, article.id)}
+                className="guide-strip-card"
+                onClick={(e) => handleArticleClick(e, article.id)}
+              >
+                <span className="related-guide-badge">{article.badge}</span>
+                <span className="guide-strip-name">{article.title}</span>
+                <span className="related-guide-cta">
+                  <span>{ui.relatedArticleCta}</span>
+                  <ArrowLeft size={15} aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </section>

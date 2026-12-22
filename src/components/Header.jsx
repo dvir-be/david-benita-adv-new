@@ -4,15 +4,18 @@ import { Globe, Menu, Phone, X } from "lucide-react";
 import { buildRoutePath } from "../config/routes";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
+import { trackLeadEvent } from "../lib/analytics";
 import { WhatsAppIcon } from "./Icons";
 import { FirmLogo } from "./FirmLogo";
 
 export function Header({
   activeGuideId,
+  activeArticleId = null,
   onNavigateSection,
   onGoHome,
   onSwitchLanguage,
 }) {
+  const isInner = Boolean(activeGuideId || activeArticleId);
   const { lang, firm, navLinks, ui } = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -75,14 +78,14 @@ export function Header({
     };
   }, [menuOpen]);
 
-  const homePath = buildRoutePath(lang, null);
+  const homePath = buildRoutePath(lang, null, null);
   const altLang = lang === "ar" ? "he" : "ar";
-  const altPath = buildRoutePath(altLang, activeGuideId);
+  const altPath = buildRoutePath(altLang, activeGuideId, activeArticleId);
 
   const handleBrandClick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     setMenuOpen(false);
-    if (activeGuideId) {
+    if (isInner) {
       e.preventDefault();
       onGoHome();
     }
@@ -91,7 +94,7 @@ export function Header({
   const handleNavClick = (e, href) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     setMenuOpen(false);
-    if (activeGuideId) {
+    if (isInner) {
       e.preventDefault();
       onNavigateSection(href.replace(/^#/, ""));
     }
@@ -113,7 +116,7 @@ export function Header({
     >
       <div className="container header-inner">
         <a
-          href={activeGuideId ? homePath : "#top"}
+          href={isInner ? homePath : "#top"}
           className="brand-mark"
           onClick={handleBrandClick}
           aria-label={`${firm.name} - ${ui.brandAriaSuffix}`}
@@ -129,7 +132,7 @@ export function Header({
           {navLinks.map((link) => (
             <a
               key={link.href}
-              href={activeGuideId ? `${homePath}${link.href}` : link.href}
+              href={isInner ? `${homePath}${link.href}` : link.href}
               className="nav-link"
               onClick={(e) => handleNavClick(e, link.href)}
             >
@@ -155,6 +158,9 @@ export function Header({
             href={firm.phoneHref}
             className="btn btn-primary header-btn header-phone-btn"
             aria-label={`${ui.callAriaPrefix} ${firm.phoneDisplay}`}
+            onClick={() =>
+              trackLeadEvent("phone_click", { source: "header", lang })
+            }
           >
             <Phone size={16} aria-hidden="true" />
             <span className="ltr-num">{firm.phoneDisplay}</span>
@@ -165,6 +171,9 @@ export function Header({
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-whatsapp header-btn header-wa-btn"
+            onClick={() =>
+              trackLeadEvent("whatsapp_click", { source: "header", lang })
+            }
           >
             <WhatsAppIcon size={17} />
             <span>{ui.whatsappQuick}</span>
@@ -206,7 +215,7 @@ export function Header({
               <li key={link.href}>
                 <a
                   ref={idx === 0 ? firstDrawerLinkRef : undefined}
-                  href={activeGuideId ? `${homePath}${link.href}` : link.href}
+                  href={isInner ? `${homePath}${link.href}` : link.href}
                   className="mobile-nav-link"
                   onClick={(e) => handleNavClick(e, link.href)}
                 >
@@ -219,7 +228,13 @@ export function Header({
             <a
               href={firm.phoneHref}
               className="btn btn-primary"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                trackLeadEvent("phone_click", {
+                  source: "mobile_drawer",
+                  lang,
+                });
+                setMenuOpen(false);
+              }}
             >
               <Phone size={16} aria-hidden="true" />
               <span>{ui.callNowShort}</span>
@@ -229,7 +244,13 @@ export function Header({
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-whatsapp"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                trackLeadEvent("whatsapp_click", {
+                  source: "mobile_drawer",
+                  lang,
+                });
+                setMenuOpen(false);
+              }}
             >
               <WhatsAppIcon size={16} />
               <span>{ui.whatsappShort}</span>

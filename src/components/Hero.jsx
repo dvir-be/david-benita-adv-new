@@ -4,6 +4,7 @@ import { MapPin, Phone, ShieldCheck } from "lucide-react";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
 import { HERO_ENTRANCE } from "../lib/motion";
+import { trackLeadEvent } from "../lib/analytics";
 import { WhatsAppIcon } from "./Icons";
 import { CaseWizard } from "./CaseWizard";
 
@@ -13,7 +14,7 @@ export function Hero({
   onSelectCaseType,
   onProceedToEmail,
 }) {
-  const { firm, hero, ui } = useLocale();
+  const { lang, firm, hero, ui } = useLocale();
   const directWaUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
 
   return (
@@ -41,7 +42,13 @@ export function Hero({
           <p className="hero-description">{hero.description}</p>
 
           <div className="hero-actions">
-            <a href={firm.phoneHref} className="btn btn-primary btn-lg">
+            <a
+              href={firm.phoneHref}
+              className="btn btn-primary btn-lg"
+              onClick={() =>
+                trackLeadEvent("phone_click", { source: "hero", lang })
+              }
+            >
               <Phone size={18} aria-hidden="true" />
               <span>{ui.callNow}</span>
               <span className="ltr-num">{firm.phoneDisplay}</span>
@@ -52,6 +59,9 @@ export function Hero({
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-whatsapp btn-lg"
+              onClick={() =>
+                trackLeadEvent("whatsapp_click", { source: "hero", lang })
+              }
             >
               <WhatsAppIcon size={18} />
               <span>{ui.whatsappHero}</span>

@@ -2,25 +2,31 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Calendar,
   CheckCircle2,
   CheckSquare,
   Clock,
   FileText,
   Mail,
   Phone,
+  Sparkles,
   Square,
 } from "lucide-react";
-import { buildRoutePath } from "../config/routes";
+import { SITE_LAST_UPDATED, buildRoutePath } from "../config/routes";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
 import { VIEW_TRANSITION } from "../lib/motion";
+import { trackLeadEvent } from "../lib/analytics";
 import { PracticeIcon, WhatsAppIcon } from "./Icons";
 
 export function PracticeGuideView({
   guideId,
   isSsr = false,
   onSelectGuide,
+  onSelectArticle,
   onBackHome,
   onConsultWithSummary,
 }) {
@@ -31,6 +37,7 @@ export function PracticeGuideView({
     tortInsuranceAreas,
     practiceAreas,
     guides,
+    articles,
     defaultGuideId,
     ui,
   } = useLocale();
@@ -38,6 +45,9 @@ export function PracticeGuideView({
   const guide = guides[guideId] || guides[defaultGuideId];
   const areaMeta =
     practiceAreas.find((a) => a.id === guide.id) || practiceAreas[0];
+  const relatedArticle = guide.relatedArticleId
+    ? articles[guide.relatedArticleId]
+    : null;
   const isDepartment = guide.kind === "department";
   const [checkedDocs, setCheckedDocs] = useState([]);
   const headingRef = useRef(null);
@@ -96,6 +106,12 @@ export function PracticeGuideView({
     onSelectGuide(areaId);
   };
 
+  const handleArticleClick = (e, articleId) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onSelectArticle?.(articleId);
+  };
+
   return (
     <motion.div
       key={`${lang}-${guide.id}`}
@@ -109,7 +125,7 @@ export function PracticeGuideView({
       <div className="guide-topbar">
         <div className="container guide-topbar-inner">
           <a
-            href={buildRoutePath(lang, null)}
+            href={buildRoutePath(lang, null, null)}
             className="guide-back-btn"
             onClick={handleBackClick}
           >
@@ -123,7 +139,7 @@ export function PracticeGuideView({
               return (
                 <a
                   key={area.id}
-                  href={buildRoutePath(lang, area.id)}
+                  href={buildRoutePath(lang, area.id, null)}
                   className={`guide-switch-pill guide-switch-pill-primary${
                     isCurrent ? " active" : ""
                   }`}
@@ -140,7 +156,7 @@ export function PracticeGuideView({
               return (
                 <a
                   key={area.id}
-                  href={buildRoutePath(lang, area.id)}
+                  href={buildRoutePath(lang, area.id, null)}
                   className={`guide-switch-pill guide-switch-pill-secondary${
                     isCurrent ? " active" : ""
                   }`}
@@ -187,7 +203,16 @@ export function PracticeGuideView({
             )}
 
             <div className="hero-actions">
-              <a href={firm.phoneHref} className="btn btn-primary btn-lg">
+              <a
+                href={firm.phoneHref}
+                className="btn btn-primary btn-lg"
+                onClick={() =>
+                  trackLeadEvent("phone_click", {
+                    source: `guide_${guide.id}`,
+                    lang,
+                  })
+                }
+              >
                 <Phone size={18} aria-hidden="true" />
                 <span>{ui.scheduleCallLabel}</span>
                 <span className="ltr-num">{firm.phoneDisplay}</span>
@@ -198,6 +223,12 @@ export function PracticeGuideView({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp btn-lg"
+                onClick={() =>
+                  trackLeadEvent("whatsapp_click", {
+                    source: `guide_${guide.id}`,
+                    lang,
+                  })
+                }
               >
                 <WhatsAppIcon size={18} />
                 <span>{ui.guideSendWaBtn}</span>
@@ -206,6 +237,50 @@ export function PracticeGuideView({
           </div>
         </div>
       </section>
+
+      {/* GEO Answer-First Summary + Optional Deep-Dive Guide Link */}
+      {guide.geoAnswer && (
+        <section className="geo-summary-strip" aria-label={ui.geoSummaryLabel}>
+          <div className="container geo-summary-grid">
+            <div className="geo-answer-box">
+              <div className="geo-answer-head">
+                <Sparkles size={16} aria-hidden="true" />
+                <span className="geo-answer-label">{ui.geoSummaryLabel}</span>
+              </div>
+              <p className="geo-answer-text">{guide.geoAnswer}</p>
+              <p className="geo-freshness-line">
+                <Calendar size={13} aria-hidden="true" />
+                <span>
+                  {ui.articleUpdatedLabel}{" "}
+                  <time dateTime={SITE_LAST_UPDATED} className="ltr-num">
+                    {SITE_LAST_UPDATED}
+                  </time>
+                </span>
+              </p>
+            </div>
+
+            {relatedArticle && (
+              <a
+                href={buildRoutePath(lang, null, relatedArticle.id)}
+                className="related-article-banner"
+                onClick={(e) => handleArticleClick(e, relatedArticle.id)}
+              >
+                <span className="related-article-eyebrow">
+                  <BookOpen size={15} aria-hidden="true" />
+                  <span>{ui.relatedArticleEyebrow}</span>
+                </span>
+                <strong className="related-article-title">
+                  {relatedArticle.title}
+                </strong>
+                <span className="related-guide-cta">
+                  <span>{ui.relatedArticleCta}</span>
+                  <ArrowLeft size={15} aria-hidden="true" />
+                </span>
+              </a>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Department Sub-Services Grid (For the 3 PDF Departments) */}
       {guide.services && (
@@ -317,6 +392,12 @@ export function PracticeGuideView({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"
+                onClick={() =>
+                  trackLeadEvent("whatsapp_click", {
+                    source: `checklist_${guide.id}`,
+                    lang,
+                  })
+                }
               >
                 <WhatsAppIcon size={17} />
                 <span>{ui.sendSummaryWa}</span>
@@ -373,17 +454,52 @@ export function PracticeGuideView({
         </section>
       )}
 
+      {/* Per-Page High-Intent GEO FAQ Section (100% Static Crawlable HTML) */}
+      {guide.faqs && guide.faqs.length > 0 && (
+        <section
+          className="dept-faq-band"
+          aria-labelledby="dept-faq-heading"
+        >
+          <div className="container dept-faq-container">
+            <h2
+              id="dept-faq-heading"
+              className="section-heading section-heading-spaced"
+            >
+              {ui.deptFaqHeading}
+            </h2>
+            <div className="dept-faq-list">
+              {guide.faqs.map((item) => (
+                <div key={item.question} className="dept-faq-card">
+                  <h3 className="dept-faq-q">{item.question}</h3>
+                  <p className="dept-faq-a">{item.answer}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Bottom Consultation Strip */}
       <section className="guide-cta-band">
         <div className="container guide-cta-inner">
           <div className="guide-cta-copy">
             <h2 className="guide-cta-title">{guide.closingTitle}</h2>
             <p className="guide-cta-sub">
-              {guide.closingSub} {firm.fullName}, {firm.address}.
+              {guide.closingSub} {firm.fullName}
+              {lang === "ar" ? "،" : ","} {firm.address}.
             </p>
           </div>
           <div className="guide-cta-buttons">
-            <a href={firm.phoneHref} className="btn btn-primary btn-lg">
+            <a
+              href={firm.phoneHref}
+              className="btn btn-primary btn-lg"
+              onClick={() =>
+                trackLeadEvent("phone_click", {
+                  source: `guide_bottom_${guide.id}`,
+                  lang,
+                })
+              }
+            >
               <Phone size={18} aria-hidden="true" />
               <span className="ltr-num">{firm.phoneDisplay}</span>
             </a>

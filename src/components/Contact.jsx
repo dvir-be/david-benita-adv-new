@@ -7,6 +7,7 @@ import {
   truncateForUrl,
 } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
+import { trackLeadEvent } from "../lib/analytics";
 import { WhatsAppIcon } from "./Icons";
 
 const REQUEST_TIMEOUT_MS = 12000;
@@ -180,6 +181,11 @@ export function Contact({
       if (!isMountedRef.current) return;
 
       if (succeeded) {
+        trackLeadEvent("form_submit", {
+          source: "contact_form",
+          caseType: form.caseType,
+          lang,
+        });
         setStatus({
           type: "success",
           text: ui.emailSuccess,
@@ -216,6 +222,11 @@ export function Contact({
     if (submitting) return;
     if (!validateFields()) return;
     const waUrl = buildWhatsAppUrl(buildPayloadText(), firm.whatsappDefaultText);
+    trackLeadEvent("whatsapp_click", {
+      source: "contact_form",
+      caseType: form.caseType,
+      lang,
+    });
     setStatus({
       type: "success",
       text: ui.waReadySuccess,
@@ -436,6 +447,9 @@ export function Contact({
             <a
               href={firm.phoneHref}
               className="office-link office-link-primary"
+              onClick={() =>
+                trackLeadEvent("phone_click", { source: "office_card", lang })
+              }
             >
               <Phone size={19} aria-hidden="true" />
               <span className="ltr-num">{firm.phoneDisplay}</span>
@@ -446,6 +460,12 @@ export function Contact({
               target="_blank"
               rel="noopener noreferrer"
               className="office-link office-link-wa"
+              onClick={() =>
+                trackLeadEvent("whatsapp_click", {
+                  source: "office_card",
+                  lang,
+                })
+              }
             >
               <WhatsAppIcon size={19} />
               <span>{ui.whatsappHero}</span>

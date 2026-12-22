@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { Accessibility, Contrast, Phone, Type, X } from "lucide-react";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
+import { trackLeadEvent } from "../lib/analytics";
 import { WhatsAppIcon } from "./Icons";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 export function AccessibilityTools({ open, onOpen }) {
-  const { firm, ui } = useLocale();
+  const { lang, firm, ui } = useLocale();
   const waUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
 
   return (
@@ -31,7 +32,13 @@ export function AccessibilityTools({ open, onOpen }) {
         role="region"
         aria-label={ui.stickyBarAria}
       >
-        <a href={firm.phoneHref} className="sticky-call">
+        <a
+          href={firm.phoneHref}
+          className="sticky-call"
+          onClick={() =>
+            trackLeadEvent("phone_click", { source: "mobile_sticky", lang })
+          }
+        >
           <Phone size={18} aria-hidden="true" />
           <span>{ui.callNowShort}</span>
         </a>
@@ -40,6 +47,9 @@ export function AccessibilityTools({ open, onOpen }) {
           target="_blank"
           rel="noopener noreferrer"
           className="sticky-wa"
+          onClick={() =>
+            trackLeadEvent("whatsapp_click", { source: "mobile_sticky", lang })
+          }
         >
           <WhatsAppIcon size={18} />
           <span>{ui.whatsappQuick}</span>

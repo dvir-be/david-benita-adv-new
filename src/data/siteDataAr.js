@@ -395,6 +395,15 @@ export const AR_UI = {
   guideNoteEmptySuffix:
     "أرغب في تنسيق جلسة استشارة قانونية والحصول على مزيد من التفاصيل.",
   guideNoteDocsHeader: "المستندات المتوفرة لدي حالياً:",
+  geoSummaryLabel: "ملخص سريع",
+  deptFaqHeading: "أسئلة شائعة في هذا المجال",
+  relatedArticleEyebrow: "دليل عملي مفصل",
+  relatedArticleCta: "قراءة الدليل الكامل",
+  guidesStripHeading: "أدلة قانونية مختصرة من المكتب",
+  articleBackToDept: "الانتقال إلى صفحة القسم الكاملة",
+  articleAuthorLine: "إعداد ومراجعة: المحامي دافيد بنيتا • هراف كوك 8، القدس",
+  articleUpdatedLabel: "آخر تحديث:",
+  articleMoreGuides: "أدلة إضافية من المكتب",
 };
 
 export const HE_UI = {
@@ -519,4 +528,13 @@ export const HE_UI = {
   guideNoteEmptyPrefix: "פנייה בנושא",
   guideNoteEmptySuffix: "אשמח לתאם פגישת ייעוץ ולקבל פרטים נוספים.",
   guideNoteDocsHeader: "מסמכים שכבר קיימים ברשותי:",
+  geoSummaryLabel: "תשובה קצרה",
+  deptFaqHeading: "שאלות ותשובות נפוצות בתחום",
+  relatedArticleEyebrow: "מדריך עומק מקצועי",
+  relatedArticleCta: "לקריאת המדריך המלא",
+  guidesStripHeading: "מדריכים משפטיים ממוקדים מהמשרד",
+  articleBackToDept: "לעמוד המחלקה המלא",
+  articleAuthorLine: "נכתב ונבדק על ידי עו״ד דוד בניטה • הרב קוק 8, ירושלים",
+  articleUpdatedLabel: "עודכן לאחרונה:",
+  articleMoreGuides: "מדריכים נוספים מהמשרד",
 };
