@@ -1,7 +1,7 @@
 export const SITE_ORIGIN = (
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
   (typeof process !== "undefined" && process.env?.SITE_URL) ||
-  "https://david-benita-adv-new.vercel.app"
+  "https://www.davidbenita.co.il"
 ).replace(/\/+$/, "");
 
 export function getRuntimeSiteOrigin() {
