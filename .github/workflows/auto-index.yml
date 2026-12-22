@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    # One-time morning launch catch-up right after ISOC-IL's 07:00 IST .co.il DNS publish (23 Dec)
+    - cron: "30 5 23 12 *"
+    - cron: "30 7 23 12 *"
 
 jobs:
   auto-index:

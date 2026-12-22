@@ -115,7 +115,22 @@ for (const entry of routes) {
   const h1s = [...html.matchAll(/<h1[\s>]/g)];
   check(h1s.length === 1, `${rel}: expected 1 <h1>, found ${h1s.length}`);
 
-  // Check canonical + 3 hreflang links
+  check(
+    html.includes('name="msvalidate.01" content="8599E1D778A30D2DAFD2EE076ECD5879"'),
+    `${rel}: missing Bing msvalidate.01 verification tag`
+  );
+  check(
+    html.includes("G-MX92PB6PBE"),
+    `${rel}: missing Google Analytics 4 measurement ID`
+  );
+  check(
+    html.includes('rel="manifest" href="/site.webmanifest"'),
+    `${rel}: missing site.webmanifest link`
+  );
+  check(
+    html.includes('type="application/rss+xml"'),
+    `${rel}: missing RSS feed link`
+  );
   const expectedCanonical = `${SITE_ORIGIN}${entry.path}`;
   check(
     html.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
@@ -205,14 +220,26 @@ if (fs.existsSync(sitemapPath)) {
   }
 }
 
-// Validate llms.txt, llms-full.txt, IndexNow key, 404.html
+// Validate llms.txt, llms-full.txt, feed.xml, manifest, PNG icons, IndexNow key, 404.html
 for (const extra of [
   "llms.txt",
   "llms-full.txt",
+  "feed.xml",
+  "site.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+  "apple-touch-icon.png",
   `${INDEXNOW_KEY}.txt`,
   "404.html",
 ]) {
   check(fs.existsSync(path.join(buildDir, extra)), `Missing build/${extra}`);
+}
+
+const feedPath = path.join(buildDir, "feed.xml");
+if (fs.existsSync(feedPath)) {
+  const feed = fs.readFileSync(feedPath, "utf8");
+  const itemCount = [...feed.matchAll(/<item>/g)].length;
+  check(itemCount === 6, `feed.xml has ${itemCount} items, expected 6`);
 }
 
 const keyPath = path.join(buildDir, `${INDEXNOW_KEY}.txt`);

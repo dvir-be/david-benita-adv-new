@@ -177,6 +177,7 @@ function buildLlmsTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
     `- Email: ${heBundle.firm.email}`,
     `- Languages: Hebrew (${siteOrigin}/), Arabic (${siteOrigin}/ar/)`,
     `- Sitemap: ${siteOrigin}/sitemap.xml`,
+    `- RSS Feed (Legal Guides): ${siteOrigin}/feed.xml`,
     `- Full machine-readable reference: ${siteOrigin}/llms-full.txt`,
     "",
     "## Core Departments (Hebrew)",
@@ -291,6 +292,50 @@ function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
   appendLocale("Arabic Content (العربية)", arBundle);
 
   return sections.join("\n");
+}
+
+function buildFeedXml(siteOrigin, heBundle, arBundle, buildRoutePath, buildDate) {
+  const pubDate = new Date(`${buildDate}T08:00:00Z`).toUTCString();
+  const items = [];
+
+  const pushArticles = (bundle) => {
+    for (const article of Object.values(bundle.articles)) {
+      const link = `${siteOrigin}${buildRoutePath(bundle.lang, null, article.id)}`;
+      items.push(
+        [
+          "    <item>",
+          `      <title>${escapeText(article.title)}</title>`,
+          `      <link>${escapeText(link)}</link>`,
+          `      <guid isPermaLink="true">${escapeText(link)}</guid>`,
+          `      <pubDate>${pubDate}</pubDate>`,
+          `      <description>${escapeText(article.quickAnswer)}</description>`,
+          `      <category>${escapeText(article.caseType)}</category>`,
+          "    </item>",
+        ].join("\n")
+      );
+    }
+  };
+
+  pushArticles(heBundle);
+  pushArticles(arBundle);
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    `    <title>${escapeText(heBundle.firm.fullName)} | מדריכים משפטיים</title>`,
+    `    <link>${escapeText(siteOrigin)}/</link>`,
+    `    <atom:link href="${escapeAttr(siteOrigin)}/feed.xml" rel="self" type="application/rss+xml" />`,
+    `    <description>${escapeText(
+      "מדריכים משפטיים בעברית ובערבית מאת דוד בניטה - משרד עורכי דין בירושלים (הרב קוק 8): רישום קבלנים, משרד הפנים מזרח ירושלים וייפוי כוח מתמשך."
+    )}</description>`,
+    "    <language>he-il</language>",
+    `    <lastBuildDate>${pubDate}</lastBuildDate>`,
+    items.join("\n"),
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
 }
 
 function buildNotFoundHtml(siteOrigin) {
@@ -433,6 +478,11 @@ async function main() {
     "utf8"
   );
   fs.writeFileSync(
+    path.join(buildDir, "feed.xml"),
+    buildFeedXml(SITE_ORIGIN, heBundle, arBundle, buildRoutePath, buildDate),
+    "utf8"
+  );
+  fs.writeFileSync(
     path.join(buildDir, `${INDEXNOW_KEY}.txt`),
     `${INDEXNOW_KEY}\n`,
     "utf8"
@@ -446,7 +496,7 @@ async function main() {
   fs.rmSync(ssrDir, { recursive: true, force: true });
 
   console.log(
-    `Prerendered ${routes.length} bilingual HTML pages + 404.html, robots.txt, sitemap.xml, llms.txt, llms-full.txt, and IndexNow key (origin: ${SITE_ORIGIN}).`
+    `Prerendered ${routes.length} bilingual HTML pages + 404.html, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, and IndexNow key (origin: ${SITE_ORIGIN}).`
   );
 }
 
