@@ -1695,7 +1695,7 @@ html.a11y-high-contrast .practice-trigger {
 }
 
 /* ==========================================================================
-   Testimonials (6 Text-Only Quote Cards)
+   Public reviews
    ========================================================================== */
 
 .testimonials-section {
@@ -1703,65 +1703,21 @@ html.a11y-high-contrast .practice-trigger {
   background-color: var(--color-surface);
 }
 
-.testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-
-.testimonial-card {
-  background-color: var(--color-surface-low);
-  border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-lg);
-  padding: 1.75rem;
+.review-panel, .review-links {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.testimonial-text {
-  font-size: var(--body-md);
-  line-height: 1.68;
-  color: var(--color-on-surface);
-}
-
-.testimonial-footer {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
+  gap: 1rem;
 }
 
-.testimonial-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: var(--label-sm);
-  font-weight: 600;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.testimonial-name {
-  font-style: normal;
-  font-size: var(--title-md);
-  font-weight: 600;
-  color: var(--color-secondary);
-}
-
-@media (max-width: 960px) {
-  .testimonials-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+.review-panel { justify-content: space-between; }
+.review-panel > div:first-child { flex: 1 1 24rem; }
+.review-panel .section-heading { margin-bottom: .5rem; }
+.review-links .btn { white-space: normal; text-align: center; }
+.contact-privacy { font-size: .92rem; line-height: 1.6; color: var(--color-on-surface-variant); }
 
 @media (max-width: 600px) {
-  .testimonials-grid {
-    grid-template-columns: 1fr;
-  }
+  .review-links, .review-links .btn { width: 100%; }
 }
 
 /* ==========================================================================

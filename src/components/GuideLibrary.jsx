@@ -4,7 +4,8 @@ import { useLocale } from "../context/LocaleContext";
 import { trackLeadEvent } from "../lib/analytics";
 
 export function GuideLibrary({ compact = false, onOpenArticle }) {
-  const { lang, ui, articles, departmentAreas } = useLocale();
+  const { lang, ui, articles, practiceAreas } = useLocale();
+  const topics = practiceAreas.filter((area) => Object.values(articles).some((a) => a.parentGuideId === area.id));
   const library = buildRoutePath(lang, "guides");
   const Heading = compact ? "h2" : "h1";
   const Topic = compact ? "h3" : "h2";
@@ -36,7 +37,7 @@ export function GuideLibrary({ compact = false, onOpenArticle }) {
           )}
         </div>
         <div className="library-topics">
-          {departmentAreas.map((area) => (
+          {topics.map((area) => (
             <section key={area.id} className="library-topic">
               <Topic>
                 <a href={buildRoutePath(lang, area.id)} className="library-link">

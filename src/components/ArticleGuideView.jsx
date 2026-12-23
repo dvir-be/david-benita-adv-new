@@ -33,7 +33,7 @@ export function ArticleGuideView({
   const dateModified = getContentModified(buildRoutePath(lang, null, article.id));
   const sources = getGuideSources(lang, article.id);
   const otherArticles = articleList.filter(
-    (item) => item.id !== article.id && item.parentGuideId === article.parentGuideId
+    (item) => item.id !== article.id && (item.parentGuideId === article.parentGuideId || article.relatedIds?.includes(item.id))
   );
   const authorLine = articlePublication[article.id].author === "attorney"
     ? ui.articleAuthorLine

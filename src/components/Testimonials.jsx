@@ -1,35 +1,22 @@
-import React from "react";
+import { ExternalLink, MessageSquare } from "lucide-react";
 import { useLocale } from "../context/LocaleContext";
 
 export function Testimonials() {
-  const { testimonials, ui } = useLocale();
-
+  const { firm, ui } = useLocale();
   return (
-    <section
-      id="testimonials"
-      className="testimonials-section"
-      aria-labelledby="testimonials-heading"
-    >
-      <div className="container">
-        <h2
-          id="testimonials-heading"
-          className="section-heading section-heading-spaced"
-        >
-          {ui.testimonialsHeading}
-        </h2>
-
-        <div className="testimonials-grid">
-          {testimonials.map((review) => (
-            <blockquote key={review.name} className="testimonial-card">
-              <p className="testimonial-text">{review.text}</p>
-              <footer className="testimonial-footer">
-                <span className="testimonial-avatar" aria-hidden="true">
-                  {review.initials}
-                </span>
-                <cite className="testimonial-name">{review.name}</cite>
-              </footer>
-            </blockquote>
-          ))}
+    <section id="testimonials" className="testimonials-section" aria-labelledby="testimonials-heading">
+      <div className="container review-panel">
+        <div>
+          <h2 id="testimonials-heading" className="section-heading">{ui.testimonialsHeading}</h2>
+          <p className="section-sub-lead">{ui.reviewPrivacy}</p>
+        </div>
+        <div className="review-links">
+          <a className="btn btn-primary" href={firm.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+            <ExternalLink size={17} aria-hidden="true" /> {ui.readReviews}
+          </a>
+          <a className="btn btn-secondary-outline" href={firm.googleReviewUrl} target="_blank" rel="noopener noreferrer">
+            <MessageSquare size={17} aria-hidden="true" /> {ui.writeReview}
+          </a>
         </div>
       </div>
     </section>

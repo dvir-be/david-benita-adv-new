@@ -365,6 +365,7 @@ export function Contact({
               </label>
               <textarea
                 id="f-notes"
+                aria-describedby="contact-privacy"
                 name="notes"
                 rows={4}
                 maxLength={1500}
@@ -375,6 +376,7 @@ export function Contact({
               />
             </div>
 
+            <p id="contact-privacy" className="contact-privacy">{ui.contactPrivacy}</p>
             <div className="contact-actions">
               <button
                 type="submit"
