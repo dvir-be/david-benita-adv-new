@@ -15,7 +15,8 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
-import { SITE_LAST_UPDATED, buildRoutePath } from "../config/routes";
+import { buildRoutePath } from "../config/routes";
+import { getContentModified } from "../config/contentRevisions";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
 import { VIEW_TRANSITION } from "../lib/motion";
@@ -45,9 +46,10 @@ export function PracticeGuideView({
   const guide = guides[guideId] || guides[defaultGuideId];
   const areaMeta =
     practiceAreas.find((a) => a.id === guide.id) || practiceAreas[0];
-  const relatedArticle = guide.relatedArticleId
-    ? articles[guide.relatedArticleId]
-    : null;
+  const relatedArticles = Object.values(articles).filter(
+    (article) => article.parentGuideId === guide.id
+  );
+  const modified = getContentModified(buildRoutePath(lang, guide.id));
   const isDepartment = guide.kind === "department";
   const [checkedDocs, setCheckedDocs] = useState([]);
   const headingRef = useRef(null);
@@ -252,31 +254,36 @@ export function PracticeGuideView({
                 <Calendar size={13} aria-hidden="true" />
                 <span>
                   {ui.articleUpdatedLabel}{" "}
-                  <time dateTime={SITE_LAST_UPDATED} className="ltr-num">
-                    {SITE_LAST_UPDATED}
+                  <time dateTime={modified} className="ltr-num">
+                    {modified}
                   </time>
                 </span>
               </p>
             </div>
 
-            {relatedArticle && (
-              <a
-                href={buildRoutePath(lang, null, relatedArticle.id)}
-                className="related-article-banner"
-                onClick={(e) => handleArticleClick(e, relatedArticle.id)}
-              >
-                <span className="related-article-eyebrow">
-                  <BookOpen size={15} aria-hidden="true" />
-                  <span>{ui.relatedArticleEyebrow}</span>
-                </span>
-                <strong className="related-article-title">
-                  {relatedArticle.title}
-                </strong>
-                <span className="related-guide-cta">
-                  <span>{ui.relatedArticleCta}</span>
-                  <ArrowLeft size={15} aria-hidden="true" />
-                </span>
-              </a>
+            {relatedArticles.length > 0 && (
+              <div className="department-guides">
+                {relatedArticles.map((relatedArticle) => (
+                  <a
+                    key={relatedArticle.id}
+                    href={buildRoutePath(lang, null, relatedArticle.id)}
+                    className="related-article-banner"
+                    onClick={(e) => handleArticleClick(e, relatedArticle.id)}
+                  >
+                    <span className="related-article-eyebrow">
+                      <BookOpen size={15} aria-hidden="true" />
+                      <span>{relatedArticle.badge}</span>
+                    </span>
+                    <strong className="related-article-title">
+                      {relatedArticle.title}
+                    </strong>
+                    <span className="related-guide-cta">
+                      <span>{ui.relatedArticleCta}</span>
+                      <ArrowLeft size={15} aria-hidden="true" />
+                    </span>
+                  </a>
+                ))}
+              </div>
             )}
           </div>
         </section>

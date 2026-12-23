@@ -2,7 +2,6 @@ export const AR_PRACTICE_GUIDES = {
   "contractors-registration": {
     id: "contractors-registration",
     kind: "department",
-    relatedArticleId: "contractor-license-131",
     title: "قسم تسجيل المقاولين",
     caseType: "قسم تسجيل المقاولين",
     subtitle: "طريقكم للحصول على رخصة مقاول يبدأ لدينا",
@@ -101,7 +100,6 @@ export const AR_PRACTICE_GUIDES = {
   "interior-ministry": {
     id: "interior-ministry",
     kind: "department",
-    relatedArticleId: "east-jerusalem-status-center-of-life",
     title: "قسم وزارة الداخلية وتنظيم المكانة في إسرائيل - القدس الشرقية",
     caseType: "قسم وزارة الداخلية - القدس الشرقية",
     subtitle: "مرافقة وتمثيل قانوني أمام سلطة السكان والهجرة",
@@ -199,7 +197,6 @@ export const AR_PRACTICE_GUIDES = {
   "power-of-attorney": {
     id: "power-of-attorney",
     kind: "department",
-    relatedArticleId: "enduring-power-of-attorney-jerusalem",
     title: "قسم التوكيل المستمر",
     caseType: "قسم التوكيل المستمر",
     subtitle: "مستقبلكم - قراركم",

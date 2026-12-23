@@ -4,7 +4,7 @@ import {
   SITE_ORIGIN,
   buildRoutePath,
 } from "./routes";
-import { getContentModified } from "./contentRevisions";
+import { articlePublication, getContentModified } from "./contentRevisions";
 import { getGuideSources } from "../data/guideSources";
 import { getLocaleBundle } from "../data/localeBundle";
 
@@ -112,10 +112,10 @@ export function getRouteSeoMeta(
       headline: article.title,
       description,
       inLanguage,
-      datePublished: SITE_LAST_UPDATED,
+      datePublished: articlePublication[article.id].date,
       dateModified,
       image: ogImage,
-      author: { "@id": `${cleanOrigin}/#attorney` },
+      author: { "@id": `${cleanOrigin}/#${articlePublication[article.id].author}` },
       publisher: { "@id": `${cleanOrigin}/#legal-service` },
       citation: sources.map((source) => ({
         "@type": "WebPage",

@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { buildRoutePath } from "../config/routes";
-import { getContentModified } from "../config/contentRevisions";
+import { articlePublication, getContentModified } from "../config/contentRevisions";
 import { getGuideSources } from "../data/guideSources";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
@@ -32,7 +32,12 @@ export function ArticleGuideView({
   const parentGuide = guides[article.parentGuideId];
   const dateModified = getContentModified(buildRoutePath(lang, null, article.id));
   const sources = getGuideSources(lang, article.id);
-  const otherArticles = articleList.filter((a) => a.id !== article.id);
+  const otherArticles = articleList.filter(
+    (item) => item.id !== article.id && item.parentGuideId === article.parentGuideId
+  );
+  const authorLine = articlePublication[article.id].author === "attorney"
+    ? ui.articleAuthorLine
+    : firm.fullName;
   const headingRef = useRef(null);
 
   useEffect(() => {
@@ -47,7 +52,7 @@ export function ArticleGuideView({
   const waUrl = buildWhatsAppUrl(
     [
       ui.waGreeting,
-      `${ui.guideNoteEmptyPrefix} ${article.caseType}.`,
+      `${ui.guideNoteEmptyPrefix} ${article.consultationTopic || article.caseType}.`,
       ui.guideNoteEmptySuffix,
     ].join("\n"),
     firm.whatsappDefaultText
@@ -109,7 +114,7 @@ export function ArticleGuideView({
             <p className="guide-subtitle">{article.subtitle}</p>
 
             <div className="article-meta-row">
-              <span>{ui.articleAuthorLine}</span>
+              <span>{authorLine}</span>
               <span className="article-meta-date">
                 <Calendar size={14} aria-hidden="true" />
                 <span>
@@ -289,10 +294,10 @@ export function ArticleGuideView({
         <div className="container guide-cta-inner">
           <div className="guide-cta-copy">
             <h2 className="guide-cta-title">
-              {parentGuide?.closingTitle || article.caseType}
+              {article.closingTitle || parentGuide?.closingTitle || article.caseType}
             </h2>
             <p className="guide-cta-sub">
-              {parentGuide?.closingSub || article.subtitle} {firm.fullName}
+              {article.closingSub || parentGuide?.closingSub || article.subtitle} {firm.fullName}
               {lang === "ar" ? "،" : ","} {firm.address}.
             </p>
           </div>
@@ -316,7 +321,7 @@ export function ArticleGuideView({
               onClick={() =>
                 onConsultWithSummary({
                   caseType: article.caseType,
-                  notes: `${ui.guideNoteEmptyPrefix} ${article.title}. ${ui.guideNoteEmptySuffix}`,
+                  notes: `${ui.guideNoteEmptyPrefix} ${article.consultationTopic || article.title}. ${ui.guideNoteEmptySuffix}`,
                 })
               }
             >

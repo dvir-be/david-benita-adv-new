@@ -2948,6 +2948,11 @@ html.a11y-high-contrast .guide-table-wrap {
   margin-top: 0.15rem;
 }
 
+.department-guides {
+  display: grid;
+  gap: 1rem;
+}
+
 .related-article-banner {
   background-color: var(--color-surface);
   border: 1px solid var(--color-outline-variant);
@@ -3231,6 +3236,10 @@ html.a11y-high-contrast .guide-table-wrap {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.15rem;
+}
+
+.related-guide-card:only-child {
+  grid-column: 1 / -1;
 }
 
 .related-guide-card {

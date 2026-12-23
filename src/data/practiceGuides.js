@@ -4,7 +4,6 @@ export const PRACTICE_GUIDES = {
   "contractors-registration": {
     id: "contractors-registration",
     kind: "department",
-    relatedArticleId: "contractor-license-131",
     title: "מחלקת רישום קבלנים",
     caseType: "מחלקת רישום קבלנים",
     subtitle: "הדרך שלכם לקבלת רישיון קבלן מתחילה אצלנו",
@@ -103,7 +102,6 @@ export const PRACTICE_GUIDES = {
   "interior-ministry": {
     id: "interior-ministry",
     kind: "department",
-    relatedArticleId: "east-jerusalem-status-center-of-life",
     title: "מחלקת משרד הפנים והסדרת מעמד בישראל - מזרח ירושלים",
     caseType: "מחלקת משרד הפנים - מזרח ירושלים",
     subtitle: "ליווי וייצוג משפטי מול רשות האוכלוסין וההגירה",
@@ -200,7 +198,6 @@ export const PRACTICE_GUIDES = {
   "power-of-attorney": {
     id: "power-of-attorney",
     kind: "department",
-    relatedArticleId: "enduring-power-of-attorney-jerusalem",
     title: "מחלקת ייפוי כוח מתמשך",
     caseType: "מחלקת ייפוי כוח מתמשך",
     subtitle: "העתיד שלכם - ההחלטה שלכם",

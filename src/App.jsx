@@ -103,6 +103,8 @@ export default function App({ initialPath = null, isSsr = false }) {
     document.documentElement.lang = seo.lang;
     document.documentElement.dir = seo.dir;
     document.title = seo.title;
+    const structuredData = document.querySelector('script[type="application/ld+json"]');
+    if (structuredData) structuredData.textContent = JSON.stringify(seo.jsonLd);
 
     const setMeta = (selector, attr, val) => {
       const el = document.querySelector(selector);
