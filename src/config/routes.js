@@ -10,11 +10,6 @@ export const INDEXNOW_KEY = "8f4c2b91e7a04d65b3c8f109a2e47d63";
 
 export const SITE_LAST_UPDATED = INITIAL_CONTENT_DATE;
 
-export const FIRM_GEO = {
-  latitude: 31.7819,
-  longitude: 35.2193,
-};
-
 export const ROUTE_SLUGS = [
   "guides",
   "contractors-registration",

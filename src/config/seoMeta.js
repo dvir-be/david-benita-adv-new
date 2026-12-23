@@ -1,5 +1,4 @@
 import {
-  FIRM_GEO,
   SITE_LAST_UPDATED,
   SITE_ORIGIN,
   buildRoutePath,
@@ -49,6 +48,13 @@ export function getRouteSeoMeta(
     email: bundle.firm.email,
     knowsLanguage: ["he", "ar"],
     hasMap: bundle.firm.googleMapsUrl,
+    sameAs: [bundle.firm.googleMapsUrl],
+    openingHoursSpecification: [{
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      opens: bundle.firm.opens,
+      closes: bundle.firm.closes,
+    }],
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+972-50-624-7777",
@@ -60,11 +66,11 @@ export function getRouteSeoMeta(
       streetAddress: isArabic ? "هراف كوك 8" : "הרב קוק 8",
       addressLocality: isArabic ? "القدس" : "ירושלים",
       addressCountry: "IL",
+      postalCode: bundle.firm.postalCode,
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: FIRM_GEO.latitude,
-      longitude: FIRM_GEO.longitude,
+      ...bundle.firm.geo,
     },
     areaServed: [
       {
@@ -103,7 +109,7 @@ export function getRouteSeoMeta(
     const article =
       bundle.articles[articleId] || Object.values(bundle.articles)[0];
     const parentGuide = bundle.guides[article.parentGuideId];
-    const title = `${article.title} | ${bundle.firm.fullName}`;
+    const title = `${article.searchTitle || article.title} | ${bundle.firm.name}`;
     const description = trimAtWordBoundary(article.metaDescription, 158);
 
     const sources = getGuideSources(lang, article.id);
@@ -225,8 +231,8 @@ export function getRouteSeoMeta(
   // 2. Home Route (/ or /ar/)
   if (!guideId) {
     const title = isArabic
-      ? "دافيد بنيتا - مكتب محاماة | تسجيل المقاولين، وزارة الداخلية القدس الشرقية، التوكيل المستمر والأضرار"
-      : "דוד בניטה - משרד עורכי דין | רישום קבלנים, משרד הפנים, ייפוי כוח מתמשך ונזיקין, ירושלים";
+      ? "محامي القدس دافيد بنيتا | لمّ الشمل وتسجيل المقاولين والتوكيل المستمر"
+      : "עו״ד דוד בניטה בירושלים | רישום קבלנים, מעמד וייפוי כוח מתמשך";
     const description = isArabic
       ? "دافيد بنيتا - مكتب محاماة في القدس (هراف كوك 8). تسجيل المقاولين، وزارة الداخلية القدس الشرقية، التوكيل المستمر ودعاوى الأضرار والتأمين. 050-624-7777."
       : "דוד בניטה - משרד עורכי דין בירושלים (הרב קוק 8). רישום קבלנים, משרד הפנים מזרח ירושלים, ייפוי כוח מתמשך, נזיקין וביטוח. טלפון: 050-624-7777.";

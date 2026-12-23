@@ -51,6 +51,7 @@ export const ARTICLES_AR = {
   },
   "renovation-131-experience": {
     id: "renovation-131-experience",
+    searchTitle: "إثبات الخبرة لتسجيل مقاول ترميمات في فرع 131",
     parentGuideId: "contractors-registration",
     caseType: "قسم تسجيل المقاولين",
     badge: "تسجيل المقاولين • مستندات",
@@ -115,6 +116,7 @@ export const ARTICLES_AR = {
   },
   "citizenship-residence-evidence": {
     id: "citizenship-residence-evidence",
+    searchTitle: "إثبات مركز الحياة عند طلب الجنسية الإسرائيلية",
     parentGuideId: "interior-ministry",
     caseType: "قسم وزارة الداخلية - القدس الشرقية",
     badge: "القدس الشرقية • التجنّس",
@@ -179,6 +181,7 @@ export const ARTICLES_AR = {
   },
   "power-of-attorney-first-meeting": {
     id: "power-of-attorney-first-meeting",
+    searchTitle: "التوكيل المستمر في القدس وتفاصيل اللقاء الأول",
     parentGuideId: "power-of-attorney",
     caseType: "قسم التوكيل المستمر",
     badge: "التوكيل المستمر • التحضير للقاء",
@@ -244,6 +247,7 @@ export const ARTICLES_AR = {
   },
   "contractor-license-131": {
     id: "contractor-license-131",
+    searchTitle: "تسجيل مقاول ترميمات في الفرع 131 ورفع التصنيف",
     parentGuideId: "contractors-registration",
     caseType: "قسم تسجيل المقاولين",
     badge: "دليل قانوني • تسجيل المقاولين",
@@ -330,6 +334,7 @@ export const ARTICLES_AR = {
   },
   "east-jerusalem-status-center-of-life": {
     id: "east-jerusalem-status-center-of-life",
+    searchTitle: "لمّ الشمل والجنسية وإثبات مركز الحياة في القدس",
     parentGuideId: "interior-ministry",
     caseType: "قسم وزارة الداخلية - القدس الشرقية",
     badge: "دليل قانوني • وزارة الداخلية القدس الشرقية",
@@ -416,6 +421,7 @@ export const ARTICLES_AR = {
   },
   "enduring-power-of-attorney-jerusalem": {
     id: "enduring-power-of-attorney-jerusalem",
+    searchTitle: "الفرق بين التوكيل المستمر والوصاية في القدس",
     parentGuideId: "power-of-attorney",
     caseType: "قسم التوكيل المستمر",
     badge: "دليل قانوني • التوكيل المستمر",

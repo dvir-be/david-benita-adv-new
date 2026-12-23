@@ -11,12 +11,17 @@ export const FIRM = {
   email: "davidbenita.adv@gmail.com",
   emailHref: "mailto:davidbenita.adv@gmail.com",
   formSubmitEndpoint: "https://formsubmit.co/ajax/davidbenita.adv@gmail.com",
-  mapEmbedUrl:
-    "https://maps.google.com/maps?q=%D7%94%D7%A8%D7%91%20%D7%A7%D7%95%D7%A7%208%2C%20%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D&t=&z=16&ie=UTF8&iwloc=&output=embed",
+  postalCode: "9422608",
+  geo: { latitude: 31.7826115, longitude: 35.2201487 },
+  officeDays: "ראשון עד חמישי",
+  opens: "09:00",
+  closes: "17:00",
+  // Direct place link and embed supplied by the office's Google Maps listing.
   googleMapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=%D7%94%D7%A8%D7%91+%D7%A7%D7%95%D7%A7+8+%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D",
-  wazeUrl:
-    "https://waze.com/ul?q=%D7%94%D7%A8%D7%91%20%D7%A7%D7%95%D7%A7%208%20%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D&navigate=yes",
+    "https://www.google.com/maps/place/%D7%9E%D7%A9%D7%A8%D7%93+%D7%A2%D7%95%D7%A8%D7%9B%D7%99+%D7%93%D7%99%D7%9F+%D7%93%D7%95%D7%93+%D7%91%D7%A0%D7%99%D7%98%D7%94%E2%80%AD/@31.7826115,35.2201487,17z/data=!3m1!4b1!4m6!3m5!1s0x150329d2ee717097:0x96c242eaa23b745e!8m2!3d31.7826115!4d35.2201487!16s%2Fg%2F11p7x_0n5b",
+  mapEmbedUrl:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3391.5553483836097!2d35.22014869999999!3d31.78261149999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x150329d2ee717097%3A0x96c242eaa23b745e!2z157Xqdeo15Mg16LXldeo15vXmSDXk9eZ158g15PXldeTINeR16DXmdeY15Q!5e0!3m2!1she!2sil!4v1798052831046!5m2!1she!2sil",
+  wazeUrl: "https://waze.com/ul?ll=31.7826115,35.2201487&navigate=yes",
 };
 
 export function truncateForUrl(rawText, maxEncodedLength = 1750) {

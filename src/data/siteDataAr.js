@@ -2,6 +2,8 @@ import { FIRM } from "./siteData";
 
 export const AR_FIRM = {
   ...FIRM,
+  officeDays: "الأحد إلى الخميس",
+  mapEmbedUrl: FIRM.mapEmbedUrl.replaceAll("!1she!", "!1sar!"),
   name: "المحامي دافيد بنيتا",
   fullName: "دافيد بنيتا - مكتب محاماة",
   tagline: "مكتب محاماة • القدس",
@@ -351,6 +353,8 @@ export const AR_UI = {
   waReadySuccess: "تفاصيل الطلب جاهزة للإرسال عبر واتساب.",
   waAutoFail: "لم تفتح نافذة واتساب تلقائياً؟",
   waOpenDirect: "اضغطوا هنا للفتح المباشر في واتساب",
+  officeHours: "ساعات العمل",
+  officeMap: "المكتب على خرائط Google",
   officeCardAria: "تفاصيل المكتب وخريطة الوصول",
   mapTitlePrefix: "خريطة الوصول إلى",
   footerMeta:
@@ -489,6 +493,8 @@ export const HE_UI = {
   waReadySuccess: "פרטי הפנייה מוכנים לשליחה בוואטסאפ.",
   waAutoFail: "חלון הוואטסאפ לא נפתח אוטומטית?",
   waOpenDirect: "לחצו כאן לפתיחה ישירה בוואטסאפ",
+  officeHours: "שעות פעילות",
+  officeMap: "המשרד במפות Google",
   officeCardAria: "פרטי המשרד ומפת הגעה",
   mapTitlePrefix: "מפת הגעה אל",
   footerMeta:
