@@ -2,8 +2,6 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import App from "./App";
 import {
-  ARTICLE_SLUGS,
-  DEPARTMENT_SLUGS,
   INDEXNOW_KEY,
   SITE_LAST_UPDATED,
   SITE_ORIGIN,
@@ -18,8 +16,6 @@ export function renderRouteHtml(routePath) {
 }
 
 export {
-  ARTICLE_SLUGS,
-  DEPARTMENT_SLUGS,
   INDEXNOW_KEY,
   SITE_LAST_UPDATED,
   SITE_ORIGIN,
@@ -28,3 +24,6 @@ export {
   getLocaleBundle,
   getRouteSeoMeta,
 };
+
+export { getContentModified } from "./config/contentRevisions";
+export { getGuideSources } from "./data/guideSources";

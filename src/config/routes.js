@@ -1,3 +1,5 @@
+import { INITIAL_CONTENT_DATE } from "./contentRevisions.js";
+
 export const SITE_ORIGIN = (
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
   (typeof process !== "undefined" && process.env?.SITE_URL) ||
@@ -6,7 +8,7 @@ export const SITE_ORIGIN = (
 
 export const INDEXNOW_KEY = "8f4c2b91e7a04d65b3c8f109a2e47d63";
 
-export const SITE_LAST_UPDATED = "2026-12-22";
+export const SITE_LAST_UPDATED = INITIAL_CONTENT_DATE;
 
 export const FIRM_GEO = {
   latitude: 31.7819,
@@ -23,12 +25,6 @@ export const ROUTE_SLUGS = [
   "tort-claims",
   "bodily-injury",
 ];
-
-export const DEPARTMENT_SLUGS = new Set([
-  "contractors-registration",
-  "interior-ministry",
-  "power-of-attorney",
-]);
 
 export const ARTICLE_SLUGS = [
   "contractor-license-131",

@@ -13,46 +13,29 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function probeLiveDeploy(origin, expectedUrls) {
+async function probeLiveDeploy(origin, expectedUrls, expectedRevision) {
   const bust = Date.now();
-  const keyUrl = `${origin}/${INDEXNOW_KEY}.txt?v=${bust}`;
-  const sitemapUrl = `${origin}/sitemap.xml?v=${bust}`;
-
-  let keyOk = false;
-  let networkError = null;
+  const fetchLive = (path) => fetch(`${origin}${path}?v=${bust}`, {
+    headers: { "User-Agent": "DavidBenitaAutoIndexer/1.0" },
+    signal: AbortSignal.timeout(12000),
+  });
 
   try {
-    const keyRes = await fetch(keyUrl, {
-      headers: { "User-Agent": "DavidBenitaAutoIndexer/1.0" },
-    });
-    if (keyRes.ok) {
-      const text = (await keyRes.text()).trim();
-      keyOk = text === INDEXNOW_KEY;
+    if (expectedRevision) {
+      const revision = await fetchLive("/deploy-revision.txt");
+      if (!revision.ok || (await revision.text()).trim() !== expectedRevision) {
+        return { ready: false, reason: "expected Git commit is not live", urls: [] };
+      }
     }
-  } catch (err) {
-    networkError = err;
-  }
 
-  if (!keyOk) {
-    return {
-      ready: false,
-      reason: networkError
-        ? `DNS or host unreachable (${networkError.cause?.code || networkError.message})`
-        : `IndexNow key file (${origin}/${INDEXNOW_KEY}.txt) not live yet`,
-      urls: [],
-    };
-  }
+    const keyRes = await fetchLive(`/${INDEXNOW_KEY}.txt`);
+    if (!keyRes.ok || (await keyRes.text()).trim() !== INDEXNOW_KEY) {
+      return { ready: false, reason: "IndexNow key file is not live", urls: [] };
+    }
 
-  try {
-    const smRes = await fetch(sitemapUrl, {
-      headers: { "User-Agent": "DavidBenitaAutoIndexer/1.0" },
-    });
+    const smRes = await fetchLive("/sitemap.xml");
     if (!smRes.ok) {
-      return {
-        ready: false,
-        reason: `sitemap.xml returned HTTP ${smRes.status}`,
-        urls: [],
-      };
+      return { ready: false, reason: `sitemap.xml returned HTTP ${smRes.status}`, urls: [] };
     }
 
     const xml = await smRes.text();
@@ -63,7 +46,7 @@ async function probeLiveDeploy(origin, expectedUrls) {
     if (missing.length > 0) {
       return {
         ready: false,
-        reason: `sitemap.xml still serving previous deploy (${missing.length} new route(s) missing)`,
+        reason: `sitemap.xml is missing ${missing.length} expected route(s)`,
         urls: liveUrls,
       };
     }
@@ -72,7 +55,7 @@ async function probeLiveDeploy(origin, expectedUrls) {
   } catch (err) {
     return {
       ready: false,
-      reason: `Failed to fetch sitemap.xml (${err.message})`,
+      reason: `Production check failed (${err.message})`,
       urls: [],
     };
   }
@@ -85,12 +68,13 @@ async function main() {
   const keyLocation = `${origin}/${INDEXNOW_KEY}.txt`;
   const expectedUrls = getAllRouteEntries().map((r) => `${origin}${r.path}`);
 
-  const maxAttempts = waitMode ? 12 : 1;
+  const expectedRevision = process.env.EXPECTED_DEPLOY_SHA;
+  const maxAttempts = waitMode ? 24 : 1;
   const delayMs = 15000;
   let lastResult = { ready: false, reason: "not started", urls: [] };
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    lastResult = await probeLiveDeploy(origin, expectedUrls);
+    lastResult = await probeLiveDeploy(origin, expectedUrls, expectedRevision);
     console.log(
       `Attempt ${attempt}/${maxAttempts}: ${lastResult.ready ? "READY" : lastResult.reason}`
     );
@@ -101,10 +85,7 @@ async function main() {
   }
 
   if (!lastResult.ready) {
-    console.log(
-      `Live deploy for ${origin} is not ready yet (${lastResult.reason}). Skipping IndexNow POST until DNS and Vercel deploy finish.`
-    );
-    return;
+    throw new Error(`Live deploy for ${origin} is not ready (${lastResult.reason}).`);
   }
 
   const urls = lastResult.urls;
@@ -121,14 +102,15 @@ async function main() {
 
   const response = await fetch("https://api.indexnow.org/indexnow", {
     method: "POST",
+    signal: AbortSignal.timeout(12000),
     headers: { "Content-Type": "application/json; charset=utf-8" },
     body: JSON.stringify(payload),
   });
 
-  if (response.ok || response.status === 202) {
-    console.log(
-      `IndexNow accepted ${urls.length} URLs for ${host} (HTTP ${response.status}). Bing, ChatGPT Search, Copilot, and IndexNow partners notified.`
-    );
+  if (response.status === 200) {
+    console.log(`IndexNow accepted ${urls.length} URLs for ${host} (HTTP 200).`);
+  } else if (response.status === 202) {
+    console.log(`IndexNow received ${urls.length} URLs for ${host}. Key validation is pending (HTTP 202).`);
   } else {
     const body = await response.text();
     throw new Error(

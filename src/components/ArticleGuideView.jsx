@@ -9,7 +9,9 @@ import {
   Phone,
   Sparkles,
 } from "lucide-react";
-import { SITE_LAST_UPDATED, buildRoutePath } from "../config/routes";
+import { buildRoutePath } from "../config/routes";
+import { getContentModified } from "../config/contentRevisions";
+import { getGuideSources } from "../data/guideSources";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
 import { VIEW_TRANSITION } from "../lib/motion";
@@ -28,6 +30,8 @@ export function ArticleGuideView({
   const articleList = Object.values(articles);
   const article = articles[articleId] || articleList[0];
   const parentGuide = guides[article.parentGuideId];
+  const dateModified = getContentModified(buildRoutePath(lang, null, article.id));
+  const sources = getGuideSources(lang, article.id);
   const otherArticles = articleList.filter((a) => a.id !== article.id);
   const headingRef = useRef(null);
 
@@ -110,8 +114,8 @@ export function ArticleGuideView({
                 <Calendar size={14} aria-hidden="true" />
                 <span>
                   {ui.articleUpdatedLabel}{" "}
-                  <time dateTime={SITE_LAST_UPDATED} className="ltr-num">
-                    {SITE_LAST_UPDATED}
+                  <time dateTime={dateModified} className="ltr-num">
+                    {dateModified}
                   </time>
                 </span>
               </span>
@@ -228,6 +232,24 @@ export function ArticleGuideView({
                   </div>
                 ))}
               </div>
+            </section>
+          )}
+
+          {sources.length > 0 && (
+            <section
+              className="article-section-block"
+              aria-labelledby="article-sources-heading"
+            >
+              <h2 id="article-sources-heading" className="article-h2">
+                {ui.articleSourcesHeading}
+              </h2>
+              <ul className="article-sources">
+                {sources.map((source) => (
+                  <li key={source.url} className="article-p">
+                    <a href={source.url}>{source.name}</a>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

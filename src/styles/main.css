@@ -3158,6 +3158,15 @@ html.a11y-high-contrast .guide-table-wrap {
   max-width: 64ch;
 }
 
+.article-sources {
+  padding-inline-start: 1.25rem;
+}
+
+.article-sources a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .article-table-section {
   display: flex;
   flex-direction: column;

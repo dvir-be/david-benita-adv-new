@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -96,13 +97,7 @@ function buildRobotsTxt(siteOrigin) {
   ].join("\n");
 }
 
-function buildSitemapXml(
-  siteOrigin,
-  routes,
-  departmentSlugs,
-  buildRoutePath,
-  buildDate
-) {
+function buildSitemapXml(siteOrigin, routes, buildRoutePath, getContentModified) {
   const urlsXml = routes
     .map((entry) => {
       const loc = `${siteOrigin}${entry.path}`;
@@ -116,21 +111,10 @@ function buildSitemapXml(
         entry.guideId,
         entry.articleId
       )}`;
-      let priority = "0.80";
-      if (!entry.guideId && !entry.articleId) {
-        priority = "1.0";
-      } else if (entry.guideId && departmentSlugs.has(entry.guideId)) {
-        priority = "0.95";
-      } else if (entry.articleId) {
-        priority = "0.90";
-      }
-
       return [
         "  <url>",
         `    <loc>${escapeText(loc)}</loc>`,
-        `    <lastmod>${buildDate}</lastmod>`,
-        "    <changefreq>weekly</changefreq>",
-        `    <priority>${priority}</priority>`,
+        `    <lastmod>${getContentModified(entry.path)}</lastmod>`,
         `    <xhtml:link rel="alternate" hreflang="he-IL" href="${escapeAttr(heHref)}" />`,
         `    <xhtml:link rel="alternate" hreflang="ar-IL" href="${escapeAttr(arHref)}" />`,
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeAttr(heHref)}" />`,
@@ -201,7 +185,7 @@ function buildLlmsTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
   ].join("\n");
 }
 
-function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
+function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath, getGuideSources) {
   const sections = [
     "# David Benita - Law Office (Full Knowledge Reference for AI Engines)",
     "",
@@ -273,6 +257,9 @@ function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
           sections.push(p);
         }
       }
+      for (const source of getGuideSources(bundle.lang, article.id)) {
+        sections.push(`- [${source.name}](${source.url})`);
+      }
       for (const f of article.faqs || []) {
         sections.push(`- Q: ${f.question}`);
         sections.push(`  A: ${f.answer}`);
@@ -294,13 +281,20 @@ function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
   return sections.join("\n");
 }
 
-function buildFeedXml(siteOrigin, heBundle, arBundle, buildRoutePath, buildDate) {
-  const pubDate = new Date(`${buildDate}T08:00:00Z`).toUTCString();
+function buildFeedXml(
+  siteOrigin, heBundle, arBundle, buildRoutePath, publishedOn, getContentModified
+) {
+  const toRssDate = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
+  const pubDate = toRssDate(publishedOn);
+  let lastModified = publishedOn;
   const items = [];
 
   const pushArticles = (bundle) => {
     for (const article of Object.values(bundle.articles)) {
-      const link = `${siteOrigin}${buildRoutePath(bundle.lang, null, article.id)}`;
+      const articlePath = buildRoutePath(bundle.lang, null, article.id);
+      const link = `${siteOrigin}${articlePath}`;
+      const modified = getContentModified(articlePath);
+      if (modified > lastModified) lastModified = modified;
       items.push(
         [
           "    <item>",
@@ -330,7 +324,7 @@ function buildFeedXml(siteOrigin, heBundle, arBundle, buildRoutePath, buildDate)
       "מדריכים משפטיים בעברית ובערבית מאת דוד בניטה - משרד עורכי דין בירושלים (הרב קוק 8): רישום קבלנים, משרד הפנים מזרח ירושלים וייפוי כוח מתמשך."
     )}</description>`,
     "    <language>he-il</language>",
-    `    <lastBuildDate>${pubDate}</lastBuildDate>`,
+    `    <lastBuildDate>${toRssDate(lastModified)}</lastBuildDate>`,
     items.join("\n"),
     "  </channel>",
     "</rss>",
@@ -372,6 +366,20 @@ function buildNotFoundHtml(siteOrigin) {
 `;
 }
 
+function getDeployRevision() {
+  // Vercel exposes the Git commit for deployments built from GitHub.
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: rootDir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const templatePath = path.join(buildDir, "index.html");
   if (!fs.existsSync(templatePath)) {
@@ -401,19 +409,19 @@ async function main() {
     pathToFileURL(path.join(ssrDir, ssrEntryFile)).href
   );
   const {
-    DEPARTMENT_SLUGS,
     INDEXNOW_KEY,
     SITE_LAST_UPDATED,
     SITE_ORIGIN,
     buildRoutePath,
     getAllRouteEntries,
+    getContentModified,
+    getGuideSources,
     getLocaleBundle,
     getRouteSeoMeta,
     renderRouteHtml,
   } = ssrModule;
 
   const routes = getAllRouteEntries();
-  const buildDate = SITE_LAST_UPDATED || new Date().toISOString().slice(0, 10);
 
   for (const entry of routes) {
     const appHtml = renderRouteHtml(entry.path);
@@ -458,13 +466,7 @@ async function main() {
   );
   fs.writeFileSync(
     path.join(buildDir, "sitemap.xml"),
-    buildSitemapXml(
-      SITE_ORIGIN,
-      routes,
-      DEPARTMENT_SLUGS,
-      buildRoutePath,
-      buildDate
-    ),
+    buildSitemapXml(SITE_ORIGIN, routes, buildRoutePath, getContentModified),
     "utf8"
   );
   fs.writeFileSync(
@@ -474,12 +476,14 @@ async function main() {
   );
   fs.writeFileSync(
     path.join(buildDir, "llms-full.txt"),
-    buildLlmsFullTxt(SITE_ORIGIN, heBundle, arBundle, buildRoutePath),
+    buildLlmsFullTxt(SITE_ORIGIN, heBundle, arBundle, buildRoutePath, getGuideSources),
     "utf8"
   );
   fs.writeFileSync(
     path.join(buildDir, "feed.xml"),
-    buildFeedXml(SITE_ORIGIN, heBundle, arBundle, buildRoutePath, buildDate),
+    buildFeedXml(
+      SITE_ORIGIN, heBundle, arBundle, buildRoutePath, SITE_LAST_UPDATED, getContentModified
+    ),
     "utf8"
   );
   fs.writeFileSync(
@@ -492,6 +496,11 @@ async function main() {
     buildNotFoundHtml(SITE_ORIGIN),
     "utf8"
   );
+
+  const revision = getDeployRevision();
+  if (revision) {
+    fs.writeFileSync(path.join(buildDir, "deploy-revision.txt"), `${revision}\n`, "utf8");
+  }
 
   fs.rmSync(ssrDir, { recursive: true, force: true });
 

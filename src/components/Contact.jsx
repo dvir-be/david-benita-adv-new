@@ -181,9 +181,8 @@ export function Contact({
       if (!isMountedRef.current) return;
 
       if (succeeded) {
-        trackLeadEvent("form_submit", {
+        trackLeadEvent("generate_lead", {
           source: "contact_form",
-          caseType: form.caseType,
           lang,
         });
         setStatus({

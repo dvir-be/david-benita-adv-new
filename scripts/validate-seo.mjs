@@ -4,8 +4,11 @@ import { fileURLToPath } from "node:url";
 import {
   INDEXNOW_KEY,
   SITE_ORIGIN,
+  buildRoutePath,
   getAllRouteEntries,
 } from "../src/config/routes.js";
+import { getContentModified } from "../src/config/contentRevisions.js";
+import { getGuideSources } from "../src/data/guideSources.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -52,6 +55,17 @@ function validateJsonLdObject(obj, fileLabel) {
 
 const routes = getAllRouteEntries();
 const seenTitles = new Set();
+
+function alternates({ guideId, articleId }) {
+  return [
+    ["he-IL", "he"],
+    ["ar-IL", "ar"],
+    ["x-default", "he"],
+  ].map(([hreflang, lang]) => [
+    hreflang,
+    `${SITE_ORIGIN}${buildRoutePath(lang, guideId, articleId)}`,
+  ]);
+}
 
 for (const entry of routes) {
   const rel =
@@ -136,12 +150,12 @@ for (const entry of routes) {
     html.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
     `${rel}: missing or mismatched canonical (${expectedCanonical})`
   );
-  check(html.includes('hreflang="he-IL"'), `${rel}: missing hreflang he-IL`);
-  check(html.includes('hreflang="ar-IL"'), `${rel}: missing hreflang ar-IL`);
-  check(
-    html.includes('hreflang="x-default"'),
-    `${rel}: missing hreflang x-default`
-  );
+  for (const [language, url] of alternates(entry)) {
+    check(
+      html.includes(`<link rel="alternate" hreflang="${language}" href="${url}" />`),
+      `${rel}: wrong ${language} alternate URL`
+    );
+  }
 
   // Check valid JSON-LD + FAQPage presence
   const ldMatch = html.match(
@@ -152,16 +166,28 @@ for (const entry of routes) {
     try {
       const parsed = JSON.parse(ldMatch[1]);
       validateJsonLdObject(parsed, rel);
-      const types = (parsed["@graph"] || [parsed]).map((n) => n["@type"]);
+      const graph = parsed["@graph"] || [parsed];
       check(
-        types.includes("FAQPage"),
+        graph.some((node) => node["@type"] === "FAQPage"),
         `${rel}: expected FAQPage in JSON-LD @graph`
       );
       if (entry.articleId) {
+        const article = graph.find((node) => node["@type"] === "Article");
+        check(Boolean(article), `${rel}: expected Article in JSON-LD @graph`);
+        const modified = getContentModified(entry.path);
         check(
-          types.includes("Article"),
-          `${rel}: expected Article in JSON-LD @graph`
+          article?.dateModified === modified && html.toLowerCase().includes(`datetime="${modified}"`),
+          `${rel}: article date disagrees with displayed content date`
         );
+        const sources = getGuideSources(entry.lang, entry.articleId);
+        check(sources.length > 0, `${rel}: missing government sources`);
+        for (const source of sources) {
+          check(
+            article?.citation?.some((citation) => citation.url === source.url) &&
+              html.includes(`href="${source.url}"`),
+            `${rel}: source missing from visible content or Article citation: ${source.url}`
+          );
+        }
       }
     } catch (e) {
       errors.push(`${rel}: invalid JSON-LD JSON (${e.message})`);
@@ -207,16 +233,31 @@ const sitemapPath = path.join(buildDir, "sitemap.xml");
 check(fs.existsSync(sitemapPath), "Missing build/sitemap.xml");
 if (fs.existsSync(sitemapPath)) {
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
-  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const entriesByUrl = new Map(
+    [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => [
+      entry.match(/<loc>([^<]+)<\/loc>/)?.[1],
+      entry,
+    ])
+  );
   check(
-    locs.length === routes.length,
-    `sitemap.xml has ${locs.length} URLs, expected ${routes.length}`
+    entriesByUrl.size === routes.length,
+    `sitemap.xml has ${entriesByUrl.size} distinct URLs, expected ${routes.length}`
   );
   for (const entry of routes) {
+    const url = `${SITE_ORIGIN}${entry.path}`;
+    const xml = entriesByUrl.get(url);
+    check(Boolean(xml), `sitemap.xml missing ${url}`);
+    if (!xml) continue;
     check(
-      locs.includes(`${SITE_ORIGIN}${entry.path}`),
-      `sitemap.xml missing ${SITE_ORIGIN}${entry.path}`
+      xml.includes(`<lastmod>${getContentModified(entry.path)}</lastmod>`),
+      `sitemap.xml: lastmod mismatch for ${url}`
     );
+    for (const [language, alternateUrl] of alternates(entry)) {
+      check(
+        xml.includes(`hreflang="${language}" href="${alternateUrl}"`),
+        `sitemap.xml: wrong ${language} alternate for ${url}`
+      );
+    }
   }
 }
 

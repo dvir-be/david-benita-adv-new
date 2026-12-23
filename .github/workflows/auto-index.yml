@@ -5,14 +5,16 @@ on:
     branches:
       - main
   workflow_dispatch:
-  schedule:
-    # One-time morning launch catch-up right after ISOC-IL's 07:00 IST .co.il DNS publish (23 Dec)
-    - cron: "30 5 23 12 *"
-    - cron: "30 7 23 12 *"
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: true
 
 jobs:
   auto-index:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -24,5 +26,7 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Wait for Vercel deploy and submit all live URLs to IndexNow
+      - name: Wait for the production commit and submit live URLs to IndexNow
+        env:
+          EXPECTED_DEPLOY_SHA: ${{ github.sha }}
         run: node scripts/notify-indexnow.mjs --wait
