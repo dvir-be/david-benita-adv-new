@@ -1,5 +1,6 @@
 {
-  "buildCommand": "npm run build",
+  "framework": null,
+  "buildCommand": "npm run build && npm run validate:seo",
   "outputDirectory": "build",
   "trailingSlash": true,
   "headers": [

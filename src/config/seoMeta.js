@@ -4,6 +4,8 @@ import {
   SITE_ORIGIN,
   buildRoutePath,
 } from "./routes";
+import { getContentModified } from "./contentRevisions";
+import { getGuideSources } from "../data/guideSources";
 import { getLocaleBundle } from "../data/localeBundle";
 
 function trimAtWordBoundary(text, maxLen = 158) {
@@ -31,6 +33,7 @@ export function getRouteSeoMeta(
   const ogImage = `${cleanOrigin}/img/og-preview.jpg`;
   const logoUrl = `${cleanOrigin}/logo.svg`;
   const inLanguage = isArabic ? "ar-IL" : "he-IL";
+  const dateModified = getContentModified(path);
 
   const baseOrganization = {
     "@type": "LegalService",
@@ -102,6 +105,7 @@ export function getRouteSeoMeta(
     const title = `${article.title} | ${bundle.firm.fullName}`;
     const description = trimAtWordBoundary(article.metaDescription, 158);
 
+    const sources = getGuideSources(lang, article.id);
     const articleNode = {
       "@type": "Article",
       "@id": `${canonicalUrl}#article`,
@@ -109,10 +113,15 @@ export function getRouteSeoMeta(
       description,
       inLanguage,
       datePublished: SITE_LAST_UPDATED,
-      dateModified: SITE_LAST_UPDATED,
+      dateModified,
       image: ogImage,
       author: { "@id": `${cleanOrigin}/#attorney` },
       publisher: { "@id": `${cleanOrigin}/#legal-service` },
+      citation: sources.map((source) => ({
+        "@type": "WebPage",
+        name: source.name,
+        url: source.url,
+      })),
       mainEntityOfPage: {
         "@type": "WebPage",
         "@id": canonicalUrl,
@@ -218,7 +227,7 @@ export function getRouteSeoMeta(
           name: title,
           inLanguage,
           datePublished: SITE_LAST_UPDATED,
-          dateModified: SITE_LAST_UPDATED,
+          dateModified,
           isPartOf: { "@id": `${cleanOrigin}/#website` },
         },
         buildFaqNode(bundle.faqItems),
@@ -320,7 +329,7 @@ export function getRouteSeoMeta(
     name: title,
     inLanguage,
     datePublished: SITE_LAST_UPDATED,
-    dateModified: SITE_LAST_UPDATED,
+    dateModified,
   };
 
   const graph = [baseOrganization, serviceNode, breadcrumbNode, webPageNode];

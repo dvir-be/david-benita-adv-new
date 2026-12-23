@@ -1,0 +1,37 @@
+const governmentHost = "https://www.gov.il";
+
+const sourcesByGuide = {
+  "contractor-license-131": [
+    {
+      path: "service/contractors-registration-application",
+      he: "משרד הבינוי והשיכון: בקשה לרישום בפנקס הקבלנים",
+      ar: "وزارة البناء والإسكان: طلب التسجيل في سجل المقاولين",
+    },
+  ],
+  "east-jerusalem-status-center-of-life": [
+    {
+      path: "service/request_for_citizenship_of_a_person_who_holds_pemanent_residency",
+      he: "רשות האוכלוסין וההגירה: התאזרחות של בעלי ישיבת קבע",
+      ar: "سلطة السكان والهجرة: طلب الحصول على الجنسية لحاملي الإقامة الدائمة",
+    },
+    {
+      path: "government-service-branches/east-jer_piba-visas",
+      he: "רשות האוכלוסין וההגירה: אשרות ומעמד במזרח ירושלים",
+      ar: "سلطة السكان والهجرة: تأشيرات ومكانة وجنسية في القدس الشرقية",
+    },
+  ],
+  "enduring-power-of-attorney-jerusalem": [
+    {
+      path: "service/edit_and_deposit_continuous_power_of_attorney",
+      he: "האפוטרופוס הכללי: עריכה והפקדה של ייפוי כוח מתמשך",
+      ar: "الوصي العام: صياغة وإيداع توكيل مستمر",
+    },
+  ],
+};
+
+export function getGuideSources(lang, articleId) {
+  return (sourcesByGuide[articleId] || []).map((source) => ({
+    url: `${governmentHost}/${lang}/${source.path}`,
+    name: source[lang],
+  }));
+}

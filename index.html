@@ -35,11 +35,11 @@
       rel="stylesheet"
     />
 
-    <!-- Google Analytics 4 (production host only; skips localhost/local preview) -->
+    <!-- Google Analytics 4 (canonical production host only) -->
     <script>
       (function () {
         var h = window.location && window.location.hostname;
-        if (!h || h === "localhost" || h === "127.0.0.1") return;
+        if (h !== "www.davidbenita.co.il") return;
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () {
           window.dataLayer.push(arguments);

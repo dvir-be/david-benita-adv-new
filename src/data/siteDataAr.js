@@ -402,6 +402,7 @@ export const AR_UI = {
   guidesStripHeading: "أدلة قانونية مختصرة من المكتب",
   articleBackToDept: "الانتقال إلى صفحة القسم الكاملة",
   articleAuthorLine: "إعداد ومراجعة: المحامي دافيد بنيتا • هراف كوك 8، القدس",
+  articleSourcesHeading: "مصادر حكومية",
   articleUpdatedLabel: "آخر تحديث:",
   articleMoreGuides: "أدلة إضافية من المكتب",
 };
@@ -535,6 +536,7 @@ export const HE_UI = {
   guidesStripHeading: "מדריכים משפטיים ממוקדים מהמשרד",
   articleBackToDept: "לעמוד המחלקה המלא",
   articleAuthorLine: "נכתב ונבדק על ידי עו״ד דוד בניטה • הרב קוק 8, ירושלים",
+  articleSourcesHeading: "מקורות ממשלתיים",
   articleUpdatedLabel: "עודכן לאחרונה:",
   articleMoreGuides: "מדריכים נוספים מהמשרד",
 };
