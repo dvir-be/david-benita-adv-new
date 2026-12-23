@@ -1,4 +1,4 @@
-import { INITIAL_CONTENT_DATE } from "./contentRevisions.js";
+import { articlePublication, INITIAL_CONTENT_DATE } from "./contentRevisions.js";
 
 export const SITE_ORIGIN = (
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
@@ -26,11 +26,7 @@ export const ROUTE_SLUGS = [
   "bodily-injury",
 ];
 
-export const ARTICLE_SLUGS = [
-  "contractor-license-131",
-  "east-jerusalem-status-center-of-life",
-  "enduring-power-of-attorney-jerusalem",
-];
+export const ARTICLE_SLUGS = Object.keys(articlePublication);
 
 export function getRuntimeSiteOrigin() {
   if (typeof document !== "undefined") {

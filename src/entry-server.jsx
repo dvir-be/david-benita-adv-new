@@ -3,7 +3,6 @@ import { renderToString } from "react-dom/server";
 import App from "./App";
 import {
   INDEXNOW_KEY,
-  SITE_LAST_UPDATED,
   SITE_ORIGIN,
   buildRoutePath,
   getAllRouteEntries,
@@ -17,7 +16,6 @@ export function renderRouteHtml(routePath) {
 
 export {
   INDEXNOW_KEY,
-  SITE_LAST_UPDATED,
   SITE_ORIGIN,
   buildRoutePath,
   getAllRouteEntries,

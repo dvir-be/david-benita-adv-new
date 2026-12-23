@@ -80,7 +80,6 @@ export function FAQ({ onOpenArticle }) {
           })}
         </div>
 
-        {/* Focused Answer-First Guides Strip (Links all 3 deep guides from Home) */}
         <div className="guides-strip" aria-labelledby="guides-strip-heading">
           <div className="guides-strip-head">
             <BookOpen size={18} aria-hidden="true" />

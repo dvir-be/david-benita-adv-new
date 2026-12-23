@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { articlePublication } from "../src/config/contentRevisions.js";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -257,6 +258,11 @@ function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath, getGui
           sections.push(p);
         }
       }
+      if (article.tableRows?.length) {
+        sections.push(`#### ${article.tableTitle}`);
+        sections.push(article.tableHeaders.join(" | "));
+        for (const row of article.tableRows) sections.push(row.join(" | "));
+      }
       for (const source of getGuideSources(bundle.lang, article.id)) {
         sections.push(`- [${source.name}](${source.url})`);
       }
@@ -282,17 +288,17 @@ function buildLlmsFullTxt(siteOrigin, heBundle, arBundle, buildRoutePath, getGui
 }
 
 function buildFeedXml(
-  siteOrigin, heBundle, arBundle, buildRoutePath, publishedOn, getContentModified
+  siteOrigin, heBundle, arBundle, buildRoutePath, getContentModified
 ) {
   const toRssDate = (date) => new Date(`${date}T00:00:00Z`).toUTCString();
-  const pubDate = toRssDate(publishedOn);
-  let lastModified = publishedOn;
+  let lastModified = "";
   const items = [];
 
   const pushArticles = (bundle) => {
     for (const article of Object.values(bundle.articles)) {
       const articlePath = buildRoutePath(bundle.lang, null, article.id);
       const link = `${siteOrigin}${articlePath}`;
+      const pubDate = toRssDate(articlePublication[article.id].date);
       const modified = getContentModified(articlePath);
       if (modified > lastModified) lastModified = modified;
       items.push(
@@ -410,7 +416,6 @@ async function main() {
   );
   const {
     INDEXNOW_KEY,
-    SITE_LAST_UPDATED,
     SITE_ORIGIN,
     buildRoutePath,
     getAllRouteEntries,
@@ -482,7 +487,7 @@ async function main() {
   fs.writeFileSync(
     path.join(buildDir, "feed.xml"),
     buildFeedXml(
-      SITE_ORIGIN, heBundle, arBundle, buildRoutePath, SITE_LAST_UPDATED, getContentModified
+      SITE_ORIGIN, heBundle, arBundle, buildRoutePath, getContentModified
     ),
     "utf8"
   );

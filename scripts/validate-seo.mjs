@@ -279,8 +279,16 @@ for (const extra of [
 const feedPath = path.join(buildDir, "feed.xml");
 if (fs.existsSync(feedPath)) {
   const feed = fs.readFileSync(feedPath, "utf8");
-  const itemCount = [...feed.matchAll(/<item>/g)].length;
-  check(itemCount === 6, `feed.xml has ${itemCount} items, expected 6`);
+  const articles = routes.filter((entry) => entry.articleId);
+  const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+  check(items.length === articles.length, `feed.xml expected ${articles.length} items`);
+  for (const article of articles) {
+    const link = `${SITE_ORIGIN}${article.path}`;
+    check(
+      items.some(([, item]) => item.includes(`<link>${link}</link>`)),
+      `feed.xml missing ${link}`
+    );
+  }
 }
 
 const keyPath = path.join(buildDir, `${INDEXNOW_KEY}.txt`);
