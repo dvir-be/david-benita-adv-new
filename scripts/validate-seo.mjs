@@ -157,7 +157,7 @@ for (const entry of routes) {
     );
   }
 
-  // Check valid JSON-LD + FAQPage presence
+  // Directories list guides. All other pages have a visible FAQ.
   const ldMatch = html.match(
     /<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/
   );
@@ -167,10 +167,18 @@ for (const entry of routes) {
       const parsed = JSON.parse(ldMatch[1]);
       validateJsonLdObject(parsed, rel);
       const graph = parsed["@graph"] || [parsed];
-      check(
-        graph.some((node) => node["@type"] === "FAQPage"),
-        `${rel}: expected FAQPage in JSON-LD @graph`
-      );
+      if (entry.guideId === "guides") {
+        const listing = graph.find((node) => node["@type"] === "CollectionPage")?.mainEntity;
+        const expected = routes.filter((route) => route.articleId && route.lang === entry.lang);
+        check(listing?.["@type"] === "ItemList" && listing.numberOfItems === expected.length,
+          rel + ": incorrect directory size");
+        for (const route of expected) {
+          check(listing?.itemListElement?.some((item) => item.url === SITE_ORIGIN + route.path)
+            && html.includes('href="' + route.path + '"'), rel + ": missing guide " + route.path);
+        }
+      } else {
+        check(graph.some((node) => node["@type"] === "FAQPage"), rel + ": missing FAQPage");
+      }
       if (entry.articleId) {
         const article = graph.find((node) => node["@type"] === "Article");
         check(Boolean(article), `${rel}: expected Article in JSON-LD @graph`);
@@ -202,6 +210,31 @@ for (const entry of routes) {
     Boolean(rootMatch && rootMatch[1].length > 2000),
     `${rel}: prerendered #root HTML looks empty or too small`
   );
+}
+
+// Validate rendered links, including same-page fragments and the other language.
+const pages = new Map(routes.map(({ path: route }) => [
+  route, fs.readFileSync(path.join(buildDir, route, "index.html"), "utf8"),
+]));
+for (const { path: route, lang } of routes) {
+  const html = pages.get(route);
+  const directory = buildRoutePath(lang, "guides");
+  const navigation = [...html.matchAll(/<(header|footer) class="site-(?:header|footer)[^"]*"[^>]*>([\s\S]*?)<\/\1>/g)];
+  check(navigation.length === 2, route + ": expected the site header and footer");
+  for (const region of navigation) {
+    const count = region[2].split('href="' + directory + '"').length - 1;
+    check(count >= (region[1] === "header" ? 2 : 1), route + ": missing directory in " + region[1]);
+  }
+  for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
+    const url = new URL(href, SITE_ORIGIN + route);
+    if (url.origin !== SITE_ORIGIN) continue;
+    const target = pages.get(url.pathname);
+    check(target && (!url.hash || target.includes('id="' + url.hash.slice(1) + '"')),
+      route + ": broken internal link " + href);
+  }
+  for (const [, file] of html.matchAll(/(?:src|srcSet|href)="(\/[^"]+\.[a-z0-9]+)"/gi)) {
+    check(fs.existsSync(path.join(buildDir, file)), route + ": missing asset " + file);
+  }
 }
 
 // Validate robots.txt
@@ -306,5 +339,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `SEO/GEO A-Z validation PASSED: ${routes.length} bilingual HTML pages, valid JSON-LD + FAQPage on every page, robots.txt, sitemap.xml, llms.txt, llms-full.txt, IndexNow key, and 404.html.`
+  `SEO/GEO A-Z validation PASSED: ${routes.length} bilingual HTML pages, valid JSON-LD, guide directories, FAQs, navigation, internal links and local assets, robots.txt, sitemap.xml, llms.txt, llms-full.txt, IndexNow key, and 404.html.`
 );

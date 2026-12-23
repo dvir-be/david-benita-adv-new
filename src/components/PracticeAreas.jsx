@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowLeft, BookOpen, Check } from "lucide-react";
 import { buildRoutePath } from "../config/routes";
 import { useLocale } from "../context/LocaleContext";
+import { trackLeadEvent } from "../lib/analytics";
 import { PracticeIcon } from "./Icons";
 
 export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
@@ -45,7 +46,8 @@ export function PracticeAreas({ onSelectCaseType, onOpenGuide }) {
             <p className="section-sub-lead">{ui.practiceSubLead}</p>
           </div>
 
-          <a href={firm.phoneHref} className="instant-call-link">
+          <a href={firm.phoneHref} className="instant-call-link"
+            onClick={() => trackLeadEvent("phone_click", { source: "practice_areas", lang })}>
             <span>{ui.scheduleCallLabel}</span>
             <span className="ltr-num">{firm.phoneDisplay}</span>
           </a>

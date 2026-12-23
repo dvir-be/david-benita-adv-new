@@ -11,6 +11,7 @@ import { FirmLogo } from "./FirmLogo";
 export function Header({
   activeGuideId,
   activeArticleId = null,
+  message,
   onNavigateSection,
   onGoHome,
   onSwitchLanguage,
@@ -94,7 +95,7 @@ export function Header({
   const handleNavClick = (e, href) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     setMenuOpen(false);
-    if (isInner) {
+    if (isInner && href.startsWith("#")) {
       e.preventDefault();
       onNavigateSection(href.replace(/^#/, ""));
     }
@@ -107,7 +108,7 @@ export function Header({
     onSwitchLanguage(altLang);
   };
 
-  const waUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
+  const waUrl = buildWhatsAppUrl(message, firm.whatsappDefaultText);
 
   return (
     <header
@@ -132,7 +133,7 @@ export function Header({
           {navLinks.map((link) => (
             <a
               key={link.href}
-              href={isInner ? `${homePath}${link.href}` : link.href}
+              href={isInner && link.href.startsWith("#") ? `${homePath}${link.href}` : link.href}
               className="nav-link"
               onClick={(e) => handleNavClick(e, link.href)}
             >
@@ -215,7 +216,7 @@ export function Header({
               <li key={link.href}>
                 <a
                   ref={idx === 0 ? firstDrawerLinkRef : undefined}
-                  href={isInner ? `${homePath}${link.href}` : link.href}
+                  href={isInner && link.href.startsWith("#") ? `${homePath}${link.href}` : link.href}
                   className="mobile-nav-link"
                   onClick={(e) => handleNavClick(e, link.href)}
                 >

@@ -16,6 +16,7 @@ export const FIRM_GEO = {
 };
 
 export const ROUTE_SLUGS = [
+  "guides",
   "contractors-registration",
   "interior-ministry",
   "power-of-attorney",

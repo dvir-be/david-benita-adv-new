@@ -15,7 +15,7 @@ export function Footer({
 
   const handleLinkClick = (e, href) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (activeGuideId) {
+    if (activeGuideId && href.startsWith("#")) {
       e.preventDefault();
       onNavigateSection(href.replace(/^#/, ""));
     }
@@ -37,7 +37,7 @@ export function Footer({
             {navLinks.map((link) => (
               <a
                 key={link.href}
-                href={activeGuideId ? `${homePath}${link.href}` : link.href}
+                href={activeGuideId && link.href.startsWith("#") ? `${homePath}${link.href}` : link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
               >
                 {link.label}

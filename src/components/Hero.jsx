@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { MapPin, Phone, ShieldCheck } from "lucide-react";
+import { BookOpen, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { buildRoutePath } from "../config/routes";
 import { buildWhatsAppUrl } from "../data/siteData";
 import { useLocale } from "../context/LocaleContext";
 import { HERO_ENTRANCE } from "../lib/motion";
@@ -67,6 +68,9 @@ export function Hero({
               <span>{ui.whatsappHero}</span>
             </a>
           </div>
+          <a className="hero-guides-link" href={buildRoutePath(lang, "guides")}>
+            <BookOpen size={18} aria-hidden="true" /> {ui.allGuides}
+          </a>
         </motion.div>
 
         {/* Center Column: Real Supreme Court Photograph */}

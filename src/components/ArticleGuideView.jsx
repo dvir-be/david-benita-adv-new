@@ -41,7 +41,11 @@ export function ArticleGuideView({
   const headingRef = useRef(null);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    const fragment = document.getElementById(window.location.hash.slice(1));
+    if (fragment) {
+      fragment.scrollIntoView();
+      return;
+    }
     const frameId = window.requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "auto" });
       headingRef.current?.focus({ preventScroll: true });
@@ -85,6 +89,10 @@ export function ArticleGuideView({
             <span>{ui.guideBackHome}</span>
           </a>
 
+          <a href={buildRoutePath(lang, "guides")} className="guide-back-btn">
+            <BookOpen size={17} aria-hidden="true" />
+            {ui.guidesStripHeading}
+          </a>
           {parentGuide && (
             <a
               href={buildRoutePath(lang, parentGuide.id, null)}
@@ -175,10 +183,22 @@ export function ArticleGuideView({
             <p className="geo-answer-text">{article.quickAnswer}</p>
           </aside>
 
+          <nav aria-label={ui.readByTopic} className="article-contents">
+            <strong>{ui.readByTopic}</strong>
+            <ol>
+              {article.sections.map((part, index) => (
+                <li key={part.heading}><a href={"#section-" + (index + 1)}>{part.heading}</a></li>
+              ))}
+              {article.tableRows?.length > 0 && (
+                <li><a href="#article-table-heading">{article.tableTitle}</a></li>
+              )}
+              {article.faqs?.length > 0 && <li><a href="#article-faq-heading">{ui.faqHeading}</a></li>}
+            </ol>
+          </nav>
           <div className="article-sections">
-            {article.sections.map((sec) => (
+            {article.sections.map((sec, index) => (
               <section key={sec.heading} className="article-section-block">
-                <h2 className="article-h2">{sec.heading}</h2>
+                <h2 id={"section-" + (index + 1)} className="article-h2">{sec.heading}</h2>
                 {sec.paragraphs.map((p, idx) => (
                   <p key={idx} className="article-p">
                     {p}

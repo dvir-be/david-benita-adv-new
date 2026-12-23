@@ -29,12 +29,22 @@ const powerOfAttorney = [
   },
 ];
 
+const activation = {
+  path: "service/effective_continuous_power_of_attorney",
+  he: "האפוטרופוס הכללי: כניסה לתוקף של ייפוי כוח מתמשך",
+  ar: "الوصي العام: دخول التوكيل المستمر حيز التنفيذ",
+};
+
 const sourcesByGuide = {
+  "activate-power-of-attorney": [activation, ...powerOfAttorney],
+  "power-of-attorney": [...powerOfAttorney, activation],
+  "contractors-registration": registration,
+  "interior-ministry": citizenship,
   "contractor-license-131": registration,
   "renovation-131-experience": registration,
   "east-jerusalem-status-center-of-life": citizenship,
   "citizenship-residence-evidence": citizenship,
-  "enduring-power-of-attorney-jerusalem": powerOfAttorney,
+  "enduring-power-of-attorney-jerusalem": [...powerOfAttorney, activation],
   "power-of-attorney-first-meeting": powerOfAttorney,
 };
 

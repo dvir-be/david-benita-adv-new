@@ -15,6 +15,7 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
+import { getGuideSources } from "../data/guideSources";
 import { buildRoutePath } from "../config/routes";
 import { getContentModified } from "../config/contentRevisions";
 import { buildWhatsAppUrl } from "../data/siteData";
@@ -49,6 +50,7 @@ export function PracticeGuideView({
   const relatedArticles = Object.values(articles).filter(
     (article) => article.parentGuideId === guide.id
   );
+  const sources = getGuideSources(lang, guide.id);
   const modified = getContentModified(buildRoutePath(lang, guide.id));
   const isDepartment = guide.kind === "department";
   const [checkedDocs, setCheckedDocs] = useState([]);
@@ -185,7 +187,7 @@ export function PracticeGuideView({
             </div>
 
             <h1 ref={headingRef} tabIndex={-1} className="guide-title">
-              {guide.title}
+              {guide.searchTitle}
             </h1>
             <p className="guide-subtitle">{guide.subtitle}</p>
 
@@ -250,6 +252,14 @@ export function PracticeGuideView({
                 <span className="geo-answer-label">{ui.geoSummaryLabel}</span>
               </div>
               <p className="geo-answer-text">{guide.geoAnswer}</p>
+              {sources.length > 0 && (
+                <div className="service-sources">
+                  <strong>{ui.articleSourcesHeading}</strong>
+                  {sources.map((source) => (
+                    <a href={source.url} key={source.url}>{source.name}</a>
+                  ))}
+                </div>
+              )}
               <p className="geo-freshness-line">
                 <Calendar size={13} aria-hidden="true" />
                 <span>

@@ -48,6 +48,7 @@ export function getRouteSeoMeta(
     telephone: "+972-50-624-7777",
     email: bundle.firm.email,
     knowsLanguage: ["he", "ar"],
+    hasMap: bundle.firm.googleMapsUrl,
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+972-50-624-7777",
@@ -110,6 +111,9 @@ export function getRouteSeoMeta(
       "@type": "Article",
       "@id": `${canonicalUrl}#article`,
       headline: article.title,
+      url: canonicalUrl,
+      isPartOf: { "@id": cleanOrigin + buildRoutePath(lang, "guides") + "#library" },
+      about: { "@id": cleanOrigin + buildRoutePath(lang, article.parentGuideId) + "#service" },
       description,
       inLanguage,
       datePublished: articlePublication[article.id].date,
@@ -179,6 +183,42 @@ export function getRouteSeoMeta(
         : "עו״ד דוד בניטה בבית המשפט העליון בירושלים",
       siteName: bundle.firm.fullName,
       jsonLd: { "@context": "https://schema.org", "@graph": graph },
+    };
+  }
+
+  if (guideId === "guides") {
+    const title = bundle.ui.guidesStripHeading + " | " + bundle.firm.fullName;
+    const description = bundle.ui.libraryDescription;
+    const items = bundle.departmentAreas.flatMap((area) =>
+      Object.values(bundle.articles).filter((a) => a.parentGuideId === area.id)
+    );
+    const collection = {
+      "@type": "CollectionPage",
+      "@id": canonicalUrl + "#library",
+      url: canonicalUrl,
+      name: title,
+      description,
+      inLanguage,
+      dateModified,
+      publisher: { "@id": baseOrganization["@id"] },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: items.length,
+        itemListElement: items.map((article, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: article.title,
+          url: cleanOrigin + buildRoutePath(lang, null, article.id),
+        })),
+      },
+    };
+    return {
+      lang, dir: "rtl", title, description, canonicalUrl, heUrl, arUrl,
+      ogType: "website",
+      ogLocale: isArabic ? "ar_IL" : "he_IL",
+      ogLocaleAlternate: isArabic ? "he_IL" : "ar_IL",
+      ogImage, ogImageAlt: bundle.hero.photoCaption, siteName: bundle.firm.fullName,
+      jsonLd: { "@context": "https://schema.org", "@graph": [baseOrganization, collection] },
     };
   }
 
@@ -256,22 +296,13 @@ export function getRouteSeoMeta(
 
   // 3. Department / Practice Area Route (/<slug>/ or /ar/<slug>/)
   const guide = bundle.guides[guideId] || bundle.guides[bundle.defaultGuideId];
-  const title = `${guide.title} | ${bundle.firm.fullName}`;
-  const footerTag = `${bundle.firm.address}. ${bundle.firm.phoneDisplay}.`;
-  const leadCandidate = `${guide.subtitle}. ${guide.introParagraphs[0]}`;
-  const withFooter = `${guide.subtitle}. ${footerTag}`;
-  const description =
-    withFooter.length <= 158
-      ? trimAtWordBoundary(
-          `${guide.subtitle}. ${guide.introParagraphs[0]}`,
-          158 - footerTag.length - 1
-        ) + ` ${footerTag}`
-      : trimAtWordBoundary(leadCandidate, 158);
+  const title = guide.searchTitle + " | " + bundle.firm.name;
+  const description = guide.searchDescription + " " + bundle.firm.phoneDisplay + ".";
 
   const serviceNode = {
     "@type": "Service",
     "@id": `${canonicalUrl}#service`,
-    name: guide.title,
+    name: guide.searchTitle,
     serviceType: guide.title,
     description: guide.geoAnswer || guide.introParagraphs.join(" "),
     provider: { "@id": `${cleanOrigin}/#legal-service` },
@@ -332,6 +363,11 @@ export function getRouteSeoMeta(
     dateModified,
   };
 
+  const sources = getGuideSources(lang, guideId);
+  if (sources.length) {
+    webPageNode.citation = sources.map(({ name, url }) => ({ "@type": "WebPage", name, url }));
+  }
+  webPageNode.mainEntity = { "@id": serviceNode["@id"] };
   const graph = [baseOrganization, serviceNode, breadcrumbNode, webPageNode];
   if (guide.faqs && guide.faqs.length > 0) {
     graph.push(buildFaqNode(guide.faqs));

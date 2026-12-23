@@ -8,9 +8,9 @@ import { WhatsAppIcon } from "./Icons";
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-export function AccessibilityTools({ open, onOpen }) {
+export function AccessibilityTools({ open, onOpen, message }) {
   const { lang, firm, ui } = useLocale();
-  const waUrl = buildWhatsAppUrl(null, firm.whatsappDefaultText);
+  const waUrl = buildWhatsAppUrl(message, firm.whatsappDefaultText);
 
   return (
     <>
@@ -52,7 +52,7 @@ export function AccessibilityTools({ open, onOpen }) {
           }
         >
           <WhatsAppIcon size={18} />
-          <span>{ui.whatsappQuick}</span>
+          <span>{ui.whatsappShort}</span>
         </a>
       </div>
     </>
