@@ -2010,6 +2010,15 @@ html[lang="ar"] .about-secondary-note {
   color: var(--color-secondary);
 }
 
+.office-hours {
+  color: var(--color-on-surface-variant);
+  font-size: var(--body-md);
+  margin-top: .4rem;
+  line-height: 1.65;
+}
+
+.office-hours bdi { white-space: nowrap; }
+
 .office-links {
   display: flex;
   flex-direction: column;
@@ -2144,6 +2153,18 @@ html[lang="ar"] .about-secondary-note {
 .footer-brand-meta {
   font-size: var(--body-sm);
   color: var(--color-on-surface-dark-variant);
+}
+
+.footer-map-link {
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+  color: var(--color-primary-container);
+  width: fit-content;
+  min-height: 40px;
+  font-size: var(--body-sm);
+  text-decoration: underline;
+  text-underline-offset: .22em;
 }
 
 .footer-nav {

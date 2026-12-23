@@ -244,6 +244,7 @@ export const ARTICLES_HE = {
   },
   "contractor-license-131": {
     id: "contractor-license-131",
+    searchTitle: "רישום קבלן שיפוצים בענף 131 והעלאת סיווג",
     parentGuideId: "contractors-registration",
     caseType: "מחלקת רישום קבלנים",
     badge: "מדריך משפטי • רישום קבלנים",
@@ -329,6 +330,7 @@ export const ARTICLES_HE = {
   },
   "east-jerusalem-status-center-of-life": {
     id: "east-jerusalem-status-center-of-life",
+    searchTitle: "מזרח ירושלים: מרכז חיים, איחוד משפחות ואזרחות",
     parentGuideId: "interior-ministry",
     caseType: "מחלקת משרד הפנים - מזרח ירושלים",
     badge: "מדריך משפטי • משרד הפנים מזרח ירושלים",
@@ -414,6 +416,7 @@ export const ARTICLES_HE = {
   },
   "enduring-power-of-attorney-jerusalem": {
     id: "enduring-power-of-attorney-jerusalem",
+    searchTitle: "ייפוי כוח מתמשך בירושלים וההבדל מאפוטרופסות",
     parentGuideId: "power-of-attorney",
     caseType: "מחלקת ייפוי כוח מתמשך",
     badge: "מדריך משפטי • ייפוי כוח מתמשך",

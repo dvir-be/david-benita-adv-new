@@ -38,6 +38,12 @@ function validateJsonLdObject(obj, fileLabel) {
         `${fileLabel}: LegalService missing contactPoint.availableLanguage`
       );
       check(
+        node.hasMap?.includes("0x150329d2ee717097:0x96c242eaa23b745e") &&
+        node.sameAs?.includes(node.hasMap) && node.address?.postalCode === "9422608" &&
+        node.hasMap.includes("!3d" + node.geo?.latitude + "!4d" + node.geo?.longitude),
+        fileLabel + ": office location and Google Maps listing differ"
+      );
+      check(
         Boolean(node.geo && node.geo.latitude && node.geo.longitude),
         `${fileLabel}: LegalService missing geo coordinates`
       );
@@ -105,6 +111,7 @@ for (const entry of routes) {
   if (titles[0]) {
     const titleVal = titles[0][1].trim();
     check(!seenTitles.has(titleVal), `${rel}: duplicate <title>: ${titleVal}`);
+    check([...titleVal].length < 70, rel + ": search title is too long for Bing");
     seenTitles.add(titleVal);
   }
 
@@ -219,6 +226,12 @@ const pages = new Map(routes.map(({ path: route }) => [
 for (const { path: route, lang } of routes) {
   const html = pages.get(route);
   const directory = buildRoutePath(lang, "guides");
+  check(html.includes('class="footer-map-link" href="https://www.google.com/maps/place/'),
+    route + ": missing Google business profile in the footer");
+  if (route === buildRoutePath(lang)) {
+    check(html.includes("0x150329d2ee717097%3A0x96c242eaa23b745e") &&
+      html.includes("!1s" + lang + "!2sil"), route + ": incorrect office map embed");
+  }
   const navigation = [...html.matchAll(/<(header|footer) class="site-(?:header|footer)[^"]*"[^>]*>([\s\S]*?)<\/\1>/g)];
   check(navigation.length === 2, route + ": expected the site header and footer");
   for (const region of navigation) {

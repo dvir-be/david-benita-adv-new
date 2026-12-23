@@ -446,7 +446,13 @@ export function Contact({
 
         {/* Left Column (RTL End): Jerusalem Office Card + Real Interactive Map */}
         <aside className="office-card" aria-label={ui.officeCardAria}>
-          <h3 className="office-title">{firm.address}</h3>
+          <div>
+            <h3 className="office-title">{firm.address} <bdi>{firm.postalCode}</bdi></h3>
+            <p className="office-hours">
+              <strong>{ui.officeHours}</strong>{" "}
+              {firm.officeDays}{lang === "ar" ? "،" : ","} <bdi dir="ltr">{firm.opens} - {firm.closes}</bdi>
+            </p>
+          </div>
 
           <div className="office-links">
             <a
@@ -491,13 +497,14 @@ export function Contact({
               src={firm.mapEmbedUrl}
               className="map-iframe"
               loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+              referrerPolicy="strict-origin-when-cross-origin"
             />
           </div>
 
           <div className="map-nav-grid">
             <a
               href={firm.googleMapsUrl}
+              onClick={() => trackLeadEvent("map_click", { source: "contact", service: "google_maps", lang })}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary-outline"
@@ -508,6 +515,7 @@ export function Contact({
 
             <a
               href={firm.wazeUrl}
+              onClick={() => trackLeadEvent("map_click", { source: "contact", service: "waze", lang })}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary-outline"
