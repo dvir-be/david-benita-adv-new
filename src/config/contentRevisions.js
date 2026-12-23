@@ -2,6 +2,7 @@
 export const INITIAL_CONTENT_DATE = "2026-12-22";
 
 export const articlePublication = {
+  "activate-power-of-attorney": { date: "2026-12-23", author: "legal-service" },
   "renovation-131-experience": { date: "2026-12-23", author: "legal-service" },
   "citizenship-residence-evidence": { date: "2026-12-23", author: "legal-service" },
   "power-of-attorney-first-meeting": { date: "2026-12-23", author: "legal-service" },
@@ -11,6 +12,8 @@ export const articlePublication = {
 };
 
 const modifiedByPath = {
+  ...Object.fromEntries(["guides", "work-accidents", "road-accidents", "insurance-claims", "tort-claims", "bodily-injury"]
+    .flatMap((slug) => [[`/${slug}/`, "2026-12-23"], [`/ar/${slug}/`, "2026-12-23"]])),
   "/": "2026-12-23",
   "/ar/": "2026-12-23",
   "/contractors-registration/": "2026-12-23",

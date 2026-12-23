@@ -172,9 +172,11 @@ function buildLlmsTxt(siteOrigin, heBundle, arBundle, buildRoutePath) {
     formatAreas(arBundle.departmentAreas, "ar"),
     "",
     "## Deep Legal Guides (Hebrew)",
+    `- [מדריכים משפטיים](${siteOrigin}/guides/)`,
     formatArticles(heBundle.articles, "he"),
     "",
     "## Deep Legal Guides (Arabic - أدلة قانونية)",
+    `- [الأدلة القانونية](${siteOrigin}/ar/guides/)`,
     formatArticles(arBundle.articles, "ar"),
     "",
     "## Secondary Practice Areas - Tort, Accidents & Insurance (Hebrew)",
@@ -365,6 +367,8 @@ function buildNotFoundHtml(siteOrigin) {
       <div class="links">
         <a class="he" href="${escapeAttr(siteOrigin)}/">עמוד הבית (עברית)</a>
         <a class="ar" href="${escapeAttr(siteOrigin)}/ar/" lang="ar">الصفحة الرئيسية (العربية)</a>
+        <a class="ar" href="/guides/">מדריכים משפטיים</a>
+        <a class="ar" href="/ar/guides/" lang="ar">الأدلة القانونية</a>
       </div>
     </main>
   </body>

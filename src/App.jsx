@@ -16,6 +16,7 @@ import { PracticeAreas } from "./components/PracticeAreas";
 import { About } from "./components/About";
 import { Process } from "./components/Process";
 import { Testimonials } from "./components/Testimonials";
+import { GuideLibrary } from "./components/GuideLibrary";
 import { FAQ } from "./components/FAQ";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
@@ -62,6 +63,11 @@ export default function App({ initialPath = null, isSsr = false }) {
   const langRef = useRef(lang);
   langRef.current = lang;
   const bundle = getLocaleBundle(lang);
+  const article = bundle.articles[activeArticleId];
+  const topic = article?.consultationTopic || article?.caseType || bundle.guides[activeGuideId]?.caseType;
+  const message = topic
+    ? [bundle.ui.waGreeting, bundle.ui.guideNoteEmptyPrefix + " " + topic + ".", bundle.ui.guideNoteEmptySuffix].join("\n")
+    : null;
   const isInnerView = Boolean(activeGuideId || activeArticleId);
 
   const openAccessibility = useCallback((e) => {
@@ -124,6 +130,10 @@ export default function App({ initialPath = null, isSsr = false }) {
       "content",
       seo.ogLocaleAlternate
     );
+    setMeta('meta[property="og:site_name"]', "content", seo.siteName);
+    setMeta('meta[property="og:image:alt"]', "content", seo.ogImageAlt);
+    setMeta('meta[name="twitter:title"]', "content", seo.title);
+    setMeta('meta[name="twitter:description"]', "content", seo.description);
     setMeta('meta[property="og:title"]', "content", seo.title);
     setMeta('meta[property="og:description"]', "content", seo.description);
   }, [lang, activeGuideId, activeArticleId]);
@@ -304,14 +314,13 @@ export default function App({ initialPath = null, isSsr = false }) {
       trackLeadEvent("language_switch", { from: lang, to: nextLang });
 
       const targetPath = buildRoutePath(nextLang, activeGuideId, activeArticleId);
-      const hashKeep = !isInnerView ? window.location.hash : "";
+      const hashKeep = !activeGuideId ? window.location.hash : "";
       window.history.pushState(null, "", `${targetPath}${hashKeep}`);
     },
     [
       activeArticleId,
       activeGuideId,
       bundle.practiceAreas,
-      isInnerView,
       lang,
       selectedCaseType,
     ]
@@ -322,7 +331,8 @@ export default function App({ initialPath = null, isSsr = false }) {
       if (payload.caseType) {
         setSelectedCaseType(payload.caseType);
       }
-      setContactPrefill({ ...payload, token: Date.now() });
+      trackLeadEvent("consultation_start", { lang, source: window.location.pathname });
+      setContactPrefill({ ...payload, sourcePath: window.location.pathname, token: Date.now() });
       pendingScrollRef.current = {
         sectionId: "contact",
         focusInputId: "f-name",
@@ -363,6 +373,7 @@ export default function App({ initialPath = null, isSsr = false }) {
             </a>
 
             <Header
+              message={message}
               activeGuideId={activeGuideId}
               activeArticleId={activeArticleId}
               onNavigateSection={handleNavigateSection}
@@ -386,6 +397,8 @@ export default function App({ initialPath = null, isSsr = false }) {
                     onBackHome={handleGoHome}
                     onConsultWithSummary={handleProceedToEmail}
                   />
+                ) : activeGuideId === "guides" ? (
+                  <GuideLibrary key={lang + "-library"} onOpenArticle={handleOpenArticle} />
                 ) : activeGuideId ? (
                   <PracticeGuideView
                     key={`guide-${lang}-${activeGuideId}`}
@@ -414,10 +427,11 @@ export default function App({ initialPath = null, isSsr = false }) {
                       onSelectCaseType={setSelectedCaseType}
                       onOpenGuide={handleOpenGuide}
                     />
+                    <GuideLibrary compact onOpenArticle={handleOpenArticle} />
                     <About />
                     <Process />
                     <Testimonials />
-                    <FAQ onOpenArticle={handleOpenArticle} />
+                    <FAQ />
                     <Contact
                       selectedCaseType={selectedCaseType}
                       onSelectCaseType={setSelectedCaseType}
@@ -436,7 +450,7 @@ export default function App({ initialPath = null, isSsr = false }) {
               onOpenAccessibility={openAccessibility}
             />
 
-            <AccessibilityTools open={a11yOpen} onOpen={openAccessibility} />
+            <AccessibilityTools message={message} open={a11yOpen} onOpen={openAccessibility} />
           </div>
 
           <AccessibilityModal open={a11yOpen} onClose={closeAccessibility} />

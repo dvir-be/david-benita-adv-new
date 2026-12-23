@@ -31,6 +31,7 @@ export function Contact({
   const [invalidField, setInvalidField] = useState("");
   const abortControllerRef = useRef(null);
   const isMountedRef = useRef(true);
+  const sourcePath = useRef(null);
 
   useEffect(() => {
     const validChoice = caseTypeOptions.includes(selectedCaseType)
@@ -42,6 +43,7 @@ export function Contact({
 
   useEffect(() => {
     if (!prefill) return;
+    sourcePath.current = prefill.sourcePath;
     setForm((prev) => ({
       ...prev,
       caseType: prefill.caseType || prev.caseType,
@@ -66,6 +68,7 @@ export function Contact({
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (name === "caseType") {
+      sourcePath.current = null;
       onSelectCaseType(value);
     }
     if (status) {
@@ -183,8 +186,10 @@ export function Contact({
       if (succeeded) {
         trackLeadEvent("generate_lead", {
           source: "contact_form",
+          source_page: sourcePath.current || window.location.pathname,
           lang,
         });
+        sourcePath.current = null;
         setStatus({
           type: "success",
           text: ui.emailSuccess,
@@ -223,6 +228,7 @@ export function Contact({
     const waUrl = buildWhatsAppUrl(buildPayloadText(), firm.whatsappDefaultText);
     trackLeadEvent("whatsapp_click", {
       source: "contact_form",
+      source_page: sourcePath.current || window.location.pathname,
       caseType: form.caseType,
       lang,
     });
