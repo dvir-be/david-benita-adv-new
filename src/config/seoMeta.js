@@ -195,7 +195,7 @@ export function getRouteSeoMeta(
   if (guideId === "guides") {
     const title = bundle.ui.guidesStripHeading + " | " + bundle.firm.fullName;
     const description = bundle.ui.libraryDescription;
-    const items = bundle.departmentAreas.flatMap((area) =>
+    const items = bundle.practiceAreas.flatMap((area) =>
       Object.values(bundle.articles).filter((a) => a.parentGuideId === area.id)
     );
     const collection = {

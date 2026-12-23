@@ -9,7 +9,6 @@ import {
   NAV_LINKS,
   PRACTICE_AREAS,
   PROCESS_STEPS,
-  TESTIMONIALS,
   TORT_INSURANCE_AREAS,
 } from "./siteData";
 import {
@@ -28,7 +27,6 @@ import {
   AR_NAV_LINKS,
   AR_PRACTICE_AREAS,
   AR_PROCESS_STEPS,
-  AR_TESTIMONIALS,
   AR_TORT_INSURANCE_AREAS,
   AR_UI,
   HE_UI,
@@ -53,7 +51,6 @@ export function getLocaleBundle(lang) {
       practiceAreas: AR_PRACTICE_AREAS,
       about: AR_ABOUT,
       processSteps: AR_PROCESS_STEPS,
-      testimonials: AR_TESTIMONIALS,
       faqItems: AR_FAQ_ITEMS,
       caseTypeGroups: AR_CASE_TYPE_GROUPS,
       caseTypeOptions: AR_CASE_TYPE_OPTIONS,
@@ -76,7 +73,6 @@ export function getLocaleBundle(lang) {
     practiceAreas: PRACTICE_AREAS,
     about: ABOUT,
     processSteps: PROCESS_STEPS,
-    testimonials: TESTIMONIALS,
     faqItems: FAQ_ITEMS,
     caseTypeGroups: CASE_TYPE_GROUPS,
     caseTypeOptions: CASE_TYPE_OPTIONS,

@@ -9,6 +9,10 @@ import {
 } from "../src/config/routes.js";
 import { getContentModified } from "../src/config/contentRevisions.js";
 import { getGuideSources } from "../src/data/guideSources.js";
+import { ARTICLES_HE } from "../src/data/articlesHe.js";
+import { ARTICLES_AR } from "../src/data/articlesAr.js";
+import { PRACTICE_GUIDES } from "../src/data/practiceGuides.js";
+import { AR_PRACTICE_GUIDES } from "../src/data/practiceGuidesAr.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -223,12 +227,34 @@ for (const entry of routes) {
 const pages = new Map(routes.map(({ path: route }) => [
   route, fs.readFileSync(path.join(buildDir, route, "index.html"), "utf8"),
 ]));
-for (const { path: route, lang } of routes) {
+for (const { path: route, lang, articleId } of routes) {
   const html = pages.get(route);
+  if (articleId) {
+    const articles = lang === "ar" ? ARTICLES_AR : ARTICLES_HE;
+    const services = lang === "ar" ? AR_PRACTICE_GUIDES : PRACTICE_GUIDES;
+    const article = articles[articleId];
+    check(article?.id === articleId && article.caseType === services[article.parentGuideId]?.caseType,
+      route + ": invalid contact topic or parent practice area");
+    if (article) {
+      const parent = buildRoutePath(lang, article.parentGuideId);
+      for (const source of [buildRoutePath(lang), parent]) {
+        check(pages.get(source)?.includes('href="' + route + '"'), source + ": missing link to " + route);
+      }
+      for (const related of article.relatedIds || []) {
+        check(related !== articleId && articles[related] &&
+          html.includes('href="' + buildRoutePath(lang, null, related) + '"'),
+          route + ": invalid related guide " + related);
+      }
+      check(article.tableRows?.every((row) => row.length === article.tableHeaders.length),
+        route + ": incomplete comparison table");
+    }
+  }
   const directory = buildRoutePath(lang, "guides");
   check(html.includes('class="footer-map-link" href="https://www.google.com/maps/place/'),
     route + ": missing Google business profile in the footer");
   if (route === buildRoutePath(lang)) {
+    check(html.includes('href="https://g.page/r/CV50O6LqQsKWEBM/review"') &&
+      html.includes('id="contact-privacy"'), route + ": missing office review link or contact notice");
     check(html.includes("0x150329d2ee717097%3A0x96c242eaa23b745e") &&
       html.includes("!1s" + lang + "!2sil"), route + ": incorrect office map embed");
   }

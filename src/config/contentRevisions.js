@@ -2,6 +2,9 @@
 export const INITIAL_CONTENT_DATE = "2026-12-22";
 
 export const articlePublication = {
+  "contractor-131-upgrade": { date: "2026-12-23", author: "legal-service" },
+  "insurance-rejection-letter": { date: "2026-12-23", author: "legal-service" },
+  "police-accident-report": { date: "2026-12-23", author: "legal-service" },
   "activate-power-of-attorney": { date: "2026-12-23", author: "legal-service" },
   "renovation-131-experience": { date: "2026-12-23", author: "legal-service" },
   "citizenship-residence-evidence": { date: "2026-12-23", author: "legal-service" },
